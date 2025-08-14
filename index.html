@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Notcoin-style — Updated Skins & Energy</title>
+<style>
+:root{
+  --bg:#041026; --card:#0e1630; --muted:#9fb0ff;
+  --accent:#7c5cff; --glass: rgba(255,255,255,0.03);
+  --coin-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  --gray-empty: #1b2433;
+}
+*{box-sizing:border-box}
+html,body{height:100%; margin:0; font-family:Inter, Roboto, Arial, sans-serif; background:linear-gradient(180deg,#02101f,#041026); color:#eaf0ff}
+.app{max-width:980px; margin:0 auto; height:100vh; display:flex; flex-direction:column}
+.header{display:flex; justify-content:space-between; align-items:center; padding:12px}
+.brand{font-weight:800}
+.pills{display:flex; gap:8px}
+.pill{background:var(--glass); padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,0.03)}
+main{flex:1; padding:12px; overflow:auto}
+.screen{display:none}
+.screen.active{display:block}
+.center{display:flex; flex-direction:column; align-items:center; gap:12px}
+.coin-btn{width:min(66vw,360px); aspect-ratio:1/1; border-radius:50%; display:grid; place-items:center; font-size:clamp(36px,10vw,88px); cursor:pointer; border:10px solid rgba(255,255,255,0.03); box-shadow: var(--coin-shadow); position:relative; overflow:hidden; transition:transform .08s, filter .15s}
+.coin-btn.disabled{filter:grayscale(.9) contrast(.8) brightness(.7); cursor:not-allowed}
+.coin-inner{width:78%; height:78%; border-radius:50%; display:grid; place-items:center; font-weight:900; color:#2b1b00; font-size:36px; text-shadow:0 1px 0 rgba(255,255,255,0.25)}
+.coin-gloss{position:absolute; inset:0; pointer-events:none; background: radial-gradient(120% 60% at 20% 20%, rgba(255,255,255,0.35), transparent 20%), linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.05)); mix-blend-mode:overlay}
+.coin-btn:active{transform:scale(.96)}
+.energy-bar{width:86%; height:18px; background:var(--gray-empty); border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,0.03); display:flex}
+.energy-fill{height:100%; background:linear-gradient(90deg,#ffdd55,#7cffb0); transition:width .2s linear}
+.energy-empty{height:100%; background:#2b3347}
+.row{display:flex; gap:8px; align-items:center}
+.card{background:var(--card); padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); margin-bottom:12px}
+.hint{font-size:13px; color:var(--muted)}
+.bottom-nav{display:flex; border-top:1px solid rgba(255,255,255,0.03); background:linear-gradient(180deg,#041026,#02101f)}
+.nav-btn{flex:1;padding:12px;border:0;background:transparent;color:#dfe8ff;font-weight:800; cursor:pointer}
+.nav-btn.active{background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
+.shop-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+@media(min-width:720px){ .shop-grid{grid-template-columns:repeat(3,1fr)} }
+.btn{padding:8px 10px;border-radius:10px;border:0;cursor:pointer;font-weight:800}
+.btn.primary{background:linear-gradient(180deg,var(--accent),#613bff); color:#06102a}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.03); color:#e8f0ff}
+.skin-swatch{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:900; box-shadow: var(--coin-shadow); color:#08102a}
+.skin-label{font-weight:800}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:92px; background:#0f1431; padding:10px 14px; border-radius:10px; display:none}
+.modal-back{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center}
+.modal{background:#08122a; padding:18px; border-radius:12px; width:min(92%,520px); border:1px solid rgba(255,255,255,0.04)}
+.input{width:100%; padding:10px; border-radius:8px; border:0; background:#09132a; color:#dfe8ff}
+.small{font-size:13px;color:var(--muted)}
+.leader{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+.badge{background:#0b1430; padding:6px 8px; border-radius:10px; font-weight:800; display:inline-block}
+.gift-visual{width:72px;height:72px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff; box-shadow: 0 8px 30px rgba(0,0,0,0.5); font-size:20px}
+.gift-visual.gold{background:linear-gradient(180deg,#ffd86b,#ffb84d)}
+.gift-visual.blue{background:linear-gradient(180deg,#6bcfff,#3e9eff)}
+.gift-visual.red{background:linear-gradient(180deg,#ff7b7b,#ff3b3b)}
+.gift-visual.purple{background:linear-gradient(180deg,#b57cff,#8a52ff)}
+.gift-visual.green{background:linear-gradient(180deg,#2dd1a3,#1bb07f)}
+.gift-visual.dark{background:linear-gradient(180deg,#333333,#111111)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">ClickCoin Pro</div>
+    <div class="pills">
+      <div class="pill">🪙 <span id="uiCoins">0</span></div>
+      <div class="pill">💎 <span id="uiGems">0</span></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="screen active">
+      <div class="center">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center">
+          <div class="small">Ishlangan: <b id="uiTotal">0</b></div>
+          <div class="small">Tap Lv: <b id="uiTapLevel">0</b></div>
+        </div>
+
+        <div id="coinBtn" class="coin-btn" title="Tap to earn">
+          <div class="coin-inner" id="coinInner">🟡</div>
+          <div class="coin-gloss"></div>
+        </div>
+
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+          <div class="energy-bar" aria-label="energy">
+            <div id="energyFill" class="energy-fill" style="width:100%"></div>
+            <div id="energyEmpty" class="energy-empty" style="width:0%"></div>
+          </div>
+          <div class="small" style="margin-top:6px">Energy: <span id="uiEnergy">100</span>/<span id="uiMaxEnergy">100</span></div>
+        </div>
+
+        <div style="width:86%;display:flex;gap:8px;justify-content:space-between">
+          <button id="btnBoost" class="btn primary">Buy 2× Boost (<span id="priceBoost">150</span>)</button>
+          <button id="btnChest" class="btn ghost">Lucky Chest (Buy)</button>
+        </div>
+
+        <div class="card" style="width:86%;text-align:left">
+          <div class="small">Bots: <b id="uiBots">0</b> • Auto income: <b id="uiCPS">0</b>/s</div>
+          <div class="small">Skin: <b id="uiSkin">Classic</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="shop" class="screen">
+      <h3>Shop</h3>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Tap Upgrade</div>
+            <div class="small">+1 per purchase</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">Price</div>
+            <div class="badge" id="priceTap">20</div>
+            <div style="margin-top:8px"><button id="buyTap" class="btn primary">Buy</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Buy Energy (Full refill)</div>
+            <div class="small">Toʻliq energiyani sotib oladi</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">Price</div>
+            <div class="badge" id="priceEnergy">5000</div>
+            <div style="margin-top:8px"><button id="buyEnergy" class="btn primary">Buy Full</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800">Auto Bot</div>
+            <div class="small">Each bot +1 coin/s</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">Price</div>
+            <div class="badge" id="priceBot">200</div>
+            <div style="margin-top:8px"><button id="buyBot" class="btn primary">Buy</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Skins (9)</h4>
+        <div id="skinsGrid" class="shop-grid"></div>
+      </div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section id="friends" class="screen">
+      <h3>Friends & Referral</h3>
+      <div class="card">
+        <div class="small">Siz ro'yxatdan o'tgan ismingiz: <b id="uiName">-</b></div>
+        <div class="small" style="margin-top:8px">Referral kodni o'zingiz yaratib olasiz — boshqa ism bilan emas, faqat siz ro'yxatdan o'tgan ism orqali.</div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="genRef" class="btn primary">Generate Referral Link</button>
+          <button id="copyRef" class="btn ghost">Copy</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="applyRef" class="input" placeholder="Do'st kodini bu yerga paste qil" />
+          <button id="applyRefBtn" class="btn primary">Apply</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="small">Invited: <b id="uiInvited">0</b></div>
+        <div class="small">Referral bonus total: <b id="uiRefTotal">0</b></div>
+      </div>
+    </section>
+
+    <!-- GIFTBOX -->
+    <section id="giftbox" class="screen">
+      <h3>Gift Boxes</h3>
+      <div class="card small">Free box — kuniga 1 marta. Qolgan boxlar ochish uchun coins talab qiladi.</div>
+      <div id="giftGrid" class="shop-grid" style="margin-top:12px"></div>
+    </section>
+
+  </main>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navHome">🏠 Home</button>
+    <button class="nav-btn" id="navShop">🛒 Shop</button>
+    <button class="nav-btn" id="navFriends">👥 Friends</button>
+    <button class="nav-btn" id="navGift">🎁 Giftbox</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Registration modal -->
+<div id="modal" class="modal-back" style="display:flex">
+  <div class="modal">
+    <h3>Ro'yxatdan o'tish</h3>
+    <div class="small">Iltimos, ismingizni kiriting (play nickname). Bu ism Friends sahifasida ishlatiladi.</div>
+    <input id="regName" class="input" placeholder="Ism (max 24)" maxlength="24" style="margin-top:8px" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button id="btnStart" class="btn primary">Boshlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ----------------- State & Defaults ----------------- */
+const KEY = 'notcoin_v5_state';
+const defaultState = () => ({
+  name: null,
+  coins: 0,
+  gems: 0,
+  totalEarned: 0,
+  perTap: 1,
+  tapLevel: 0,
+  maxEnergy: 100,
+  energy: 100,
+  energyRegenPerSec: 0.25,
+  boost: {mult:1, until:0},
+  bots: {level:0, cps:0},
+  prices: {tap:20, bot:200, boost:150, energyRefill:5000, luckyChest:1000},
+  skinsOwned: ['classic'],
+  skin: 'classic',
+  invites: 0,
+  refTotal: 0,
+  giftLastOpen: {},
+  leaderboard: []
+});
+let S = loadState();
+function loadState(){ try{ const r = localStorage.getItem(KEY); return r?{...defaultState(), ...JSON.parse(r)}:defaultState(); }catch(e){return defaultState();} }
+function saveState(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ----------------- Skins & Giftboxes (prices per request) ----------------- */
+const SKINS = [
+  {id:'classic', name:'Classic', price:0, icon:'◉', color:'#ffd24d'},    // default coin
+  {id:'gold',     name:'Gold',     price:10000, icon:'G', color:'#ffd24d'},
+  {id:'silver',   name:'Silver',   price:50000, icon:'S', color:'#cfd6dc'},
+  {id:'ruby',     name:'Ruby',     price:200000, icon:'R', color:'#ff5464'},
+  {id:'sapphire', name:'Sapphire', price:1000000, icon:'B', color:'#4ac6ff'},
+  {id:'emerald',  name:'Emerald',  price:10000000, icon:'E', color:'#2dd1a3'},
+  {id:'amethyst', name:'Amethyst', price:25000000, icon:'A', color:'#b57cff'},
+  {id:'rainbow',  name:'Rainbow',  price:50000000, icon:'★', color:'#ffb86b'},
+  {id:'obsidian', name:'Obsidian', price:100000000, icon:'●', color:'#2b2b2b'}
+];
+
+/* Giftboxes with prices exactly as requested:
+  1 free
+  2 -> 10,000
+  3 -> 50,000
+  4 -> 200,000
+  5 -> 1,000,000
+  6 -> 10,000,000
+  Super prize on box6: 100,000,000 (chance 0.0001)
+*/
+const GIFTBOXES = [
+  {id:0, name:'Free Box', price:0, baseMax:5000, rareChance:0.002, daily:true, description:'Kuniga 1 marta — eng katta 5,000 (0.2%)'},
+  {id:1, name:'Box 2', price:10000, baseMax:10000, rareChance:0.001, rareMax:100000, description:'Max 100,000 (0.1%)'},
+  {id:2, name:'Box 3', price:50000, baseMax:50000, rareChance:0.001, rareMax:300000, description:'Max 300,000 (0.1%)'},
+  {id:3, name:'Box 4', price:200000, baseMax:200000, rareChance:0.001, rareMax:1000000, description:'Max 1,000,000 (0.1%)'},
+  {id:4, name:'Box 5', price:1000000, baseMax:1000000, rareChance:0.001, rareMax:5000000, description:'Max 5,000,000 (0.1%)'},
+  {id:5, name:'Super Box', price:10000000, baseMax:10000000, superChance:0.0001, superPrize:100000000, description:'Super prize: 100,000,000 (0.01%)'}
+];
+
+/* ----------------- UI refs ----------------- */
+const ui = {
+  coins: document.getElementById('uiCoins'),
+  gems: document.getElementById('uiGems'),
+  total: document.getElementById('uiTotal'),
+  tapLevel: document.getElementById('uiTapLevel'),
+  energy: document.getElementById('uiEnergy'),
+  maxEnergy: document.getElementById('uiMaxEnergy'),
+  energyFill: document.getElementById('energyFill'),
+  energyEmpty: document.getElementById('energyEmpty'),
+  coinBtn: document.getElementById('coinBtn'),
+  coinInner: document.getElementById('coinInner'),
+  priceBoost: document.getElementById('priceBoost'),
+  priceTap: document.getElementById('priceTap'),
+  priceBot: document.getElementById('priceBot'),
+  priceEnergy: document.getElementById('priceEnergy'),
+  uiBots: document.getElementById('uiBots'),
+  uiCPS: document.getElementById('uiCPS'),
+  uiSkin: document.getElementById('uiSkin'),
+  skinsGrid: document.getElementById('skinsGrid'),
+  giftGrid: document.getElementById('giftGrid'),
+  toast: document.getElementById('toast'),
+  // friends
+  uiName: document.getElementById('uiName'),
+  genRef: document.getElementById('genRef'),
+  refLink: document.getElementById('refLink'),
+  copyRef: document.getElementById('copyRef'),
+  applyRef: document.getElementById('applyRef'),
+  applyRefBtn: document.getElementById('applyRefBtn'),
+  uiInvited: document.getElementById('uiInvited'),
+  uiRefTotal: document.getElementById('uiRefTotal'),
+  // nav
+  navHome: document.getElementById('navHome'),
+  navShop: document.getElementById('navShop'),
+  navFriends: document.getElementById('navFriends'),
+  navGift: document.getElementById('navGift'),
+  screens: {
+    home: document.getElementById('home'),
+    shop: document.getElementById('shop'),
+    friends: document.getElementById('friends'),
+    giftbox: document.getElementById('giftbox')
+  },
+  // registration
+  modal: document.getElementById('modal'),
+  regName: document.getElementById('regName'),
+  btnStart: document.getElementById('btnStart')
+};
+
+/* ----------------- Helpers ----------------- */
+function showToast(msg, t=1400){ ui.toast.textContent = msg; ui.toast.style.display='block'; setTimeout(()=> ui.toast.style.display='none', t); }
+function fmt(n){ if(n>=1e9) return (n/1e9).toFixed(2)+'B'; if(n>=1e6) return (n/1e6).toFixed(2)+'M'; if(n>=1e3) return (n/1e3).toFixed(2)+'K'; return Math.floor(n).toString(); }
+function nowDayKey(ts=Date.now()){ const d=new Date(ts); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+function shade(hex, amt){ try{ const c=hex.replace('#',''); const num=parseInt(c,16); let r=(num>>16)+amt; let g=((num>>8)&0x00FF)+amt; let b=(num&0x0000FF)+amt; r=Math.max(Math.min(255,r),0); g=Math.max(Math.min(255,g),0); b=Math.max(Math.min(255,b),0); return `#${(r<<16|g<<8|b).toString(16).padStart(6,'0')}`; }catch(e){ return hex; } }
+
+/* ----------------- UI update ----------------- */
+function updateUI(){
+  ui.coins.textContent = fmt(S.coins);
+  ui.gems.textContent = fmt(S.gems);
+  ui.total.textContent = fmt(S.totalEarned);
+  ui.tapLevel.textContent = S.tapLevel;
+  ui.energy.textContent = Math.floor(S.energy);
+  ui.maxEnergy.textContent = S.maxEnergy;
+  ui.priceBoost.textContent = S.prices.boost;
+  ui.priceTap.textContent = S.prices.tap;
+  ui.priceBot.textContent = S.prices.bot;
+  ui.priceEnergy.textContent = S.prices.energyRefill;
+  ui.uiBots.textContent = S.bots.level;
+  ui.uiCPS.textContent = S.bots.cps;
+  ui.uiSkin.textContent = SKINS.find(s=>s.id===S.skin)?.name || 'Classic';
+  // coin inner shows skin icon and color
+  const skin = SKINS.find(s=>s.id===S.skin) || SKINS[0];
+  ui.coinInner.textContent = skin.icon;
+  ui.coinInner.style.background = skin.color ? `radial-gradient(circle at 30% 30%, ${shade(skin.color,30)}, ${skin.color})` : '';
+  ui.coinInner.style.borderRadius = '50%';
+  ui.coinInner.style.width = '76%';
+  ui.coinInner.style.height = '76%';
+  // energy bar split into fill and empty widths
+  const pct = Math.max(0, Math.min(100, (S.energy/S.maxEnergy)*100));
+  ui.energyFill.style.width = pct + '%';
+  ui.energyEmpty.style.width = (100 - pct) + '%';
+  // disable coin if no energy
+  if(S.energy <= 0){ ui.coinBtn.classList.add('disabled'); } else ui.coinBtn.classList.remove('disabled');
+  // friends name
+  ui.uiName.textContent = S.name || '-';
+  ui.uiInvited.textContent = S.invites || 0;
+  ui.uiRefTotal.textContent = fmt(S.refTotal || 0);
+  saveState();
+}
+
+/* ----------------- Click action ----------------- */
+ui.coinBtn.addEventListener('click', ()=>{
+  if(S.energy <= 0){ showToast('Energiya tugadi'); return; }
+  const mult = (S.boost && S.boost.mult) || 1;
+  const gain = S.perTap * mult;
+  S.coins += gain; S.totalEarned += gain; S.energy = Math.max(0, S.energy - 1);
+  ui.coinBtn.style.transform = 'scale(.96)';
+  setTimeout(()=> ui.coinBtn.style.transform = '', 90);
+  updateUI();
+});
+
+/* ----------------- Shop actions ----------------- */
+document.getElementById('buyTap').addEventListener('click', ()=>{
+  const price = S.prices.tap;
+  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
+  S.coins -= price; S.perTap += 1; S.tapLevel += 1; S.prices.tap = Math.ceil(S.prices.tap * 1.6);
+  showToast('Tap kuchi oshdi'); updateUI();
+});
+
+document.getElementById('buyBot').addEventListener('click', ()=>{
+  const price = S.prices.bot;
+  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
+  S.coins -= price; S.bots.level += 1; S.bots.cps = S.bots.level; S.prices.bot = Math.ceil(S.prices.bot * 1.65);
+  showToast('Bot sotib olindi'); updateUI();
+});
+
+document.getElementById('buyEnergy').addEventListener('click', ()=>{
+  const price = S.prices.energyRefill;
+  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
+  S.coins -= price; S.energy = S.maxEnergy; showToast('Energy to‘ldirildi (Full)'); updateUI();
+});
+
+document.getElementById('btnBoost').addEventListener('click', ()=>{
+  const price = S.prices.boost;
+  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
+  S.coins -= price; S.boost = {mult:2, until: Date.now() + 5*60*1000}; S.prices.boost = Math.ceil(S.prices.boost * 1.7);
+  showToast('2× boost (5 min) ishladi'); updateUI();
+});
+
+document.getElementById('btnChest').addEventListener('click', ()=>{
+  const p = S.prices.luckyChest || 1000;
+  if(S.coins < p){ showToast('Lucky chest uchun yetarli coin yo‘q'); return; }
+  S.coins -= p; const chance=Math.random(); let reward=Math.floor(50 + Math.random()*500); if(chance<0.02) reward += Math.floor(Math.random()*5000);
+  S.coins += reward; S.totalEarned += reward; showToast('Lucky chest: +' + fmt(reward)); updateUI();
+});
+
+/* ----------------- Render skins ----------------- */
+function renderSkins(){
+  ui.skinsGrid.innerHTML = '';
+  SKINS.forEach(s=>{
+    const div = document.createElement('div'); div.className='card';
+    const owned = S.skinsOwned.includes(s.id);
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="skin-swatch" style="background:linear-gradient(180deg, ${shade(s.color,20)}, ${s.color}); color:#08102a">${s.icon}</div>
+        <div style="flex:1">
+          <div class="skin-label">${s.name}</div>
+          <div class="small">${s.price>0? fmt(s.price)+' coins' : 'Default'}</div>
+        </div>
+        <div style="text-align:right">
+          ${owned ? `<div class="small">Owned</div><button class="btn ghost" data-equip="${s.id}">Equip</button>` : `<div class="badge">${fmt(s.price)}</div><button class="btn primary" data-buy="${s.id}">Buy</button>`}
+        </div>
+      </div>`;
+    ui.skinsGrid.appendChild(div);
+  });
+  ui.skinsGrid.querySelectorAll('[data-buy]').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = e.currentTarget.getAttribute('data-buy'); const sk = SKINS.find(x=>x.id===id);
+      if(!sk) return; if(S.coins < sk.price){ showToast("Ko'proq coin kerak"); return; }
+      S.coins -= sk.price; S.skinsOwned.push(id); showToast(sk.name + ' sotib olindi'); updateUI(); renderSkins();
+    });
+  });
+  ui.skinsGrid.querySelectorAll('[data-equip]').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = e.currentTarget.getAttribute('data-equip'); S.skin = id; showToast('Skin o‘rnatildi'); updateUI();
+    });
+  });
+}
+
+/* ----------------- Render gifts ----------------- */
+function renderGifts(){
+  ui.giftGrid.innerHTML = '';
+  GIFTBOXES.forEach(box=>{
+    const div = document.createElement('div'); div.className='card';
+    const dailyNote = box.daily ? `<div class="small">(Kuniga 1 marta)</div>` : '';
+    const priceText = box.price>0 ? `<div class="badge">${fmt(box.price)}</div>` : `<div class="small">Free</div>`;
+    let cls='gold'; if(box.id===1) cls='blue'; if(box.id===2) cls='red'; if(box.id===3) cls='purple'; if(box.id===4) cls='green'; if(box.id===5) cls='dark';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="gift-visual ${cls}">${box.id+1}</div>
+          <div>
+            <div style="font-weight:800">${box.name}</div>
+            <div class="small">${box.description || ''}</div>
+            ${dailyNote}
+          </div>
+        </div>
+        <div style="text-align:right">
+          ${priceText}
+          <div style="margin-top:8px"><button class="btn primary" data-open="${box.id}">Open</button></div>
+        </div>
+      </div>`;
+    ui.giftGrid.appendChild(div);
+  });
+  ui.giftGrid.querySelectorAll('[data-open]').forEach(b=> b.addEventListener('click', e=>{
+    const id = Number(e.currentTarget.getAttribute('data-open')); openGift(id);
+  }));
+}
+
+function canOpenBox(idx){
+  const box = GIFTBOXES.find(b=>b.id===idx); if(!box) return false;
+  if(box.daily){
+    const last = S.giftLastOpen[idx] || 0; return nowDayKey(last) !== nowDayKey();
+  } else {
+    return S.coins >= box.price;
+  }
+}
+
+function openGift(idx){
+  const box = GIFTBOXES.find(b=>b.id===idx); if(!box) return;
+  if(!canOpenBox(idx)){ showToast('Bu boxni hozir ochib bo‘lmaydi'); return; }
+  if(!box.daily){
+    if(S.coins < box.price){ showToast('Yetarli coin yo‘q'); return; }
+    S.coins -= box.price;
+  }
+  // super prize
+  if(box.superChance && Math.random() < box.superChance){
+    const prize = box.superPrize || 0; S.coins += prize; S.totalEarned += prize; S.giftLastOpen[idx] = Date.now();
+    showToast(`🎉 SUPER PRIZE! +${fmt(prize)}`, 2500); updateUI(); return;
+  }
+  // rare chance
+  if(box.rareChance && Math.random() < box.rareChance){
+    const rareMax = box.rareMax || box.baseMax; const prize = Math.floor(Math.random() * (rareMax*0.4) + Math.floor(rareMax*0.6));
+    S.coins += prize; S.totalEarned += prize; S.giftLastOpen[idx] = Date.now();
+    showToast(`🎉 Lucky! +${fmt(prize)}`,2000); updateUI(); return;
+  }
+  // normal prize
+  const prize = Math.floor(1 + Math.random() * box.baseMax);
+  S.coins += prize; S.totalEarned += prize; S.giftLastOpen[idx] = Date.now();
+  showToast(`+${fmt(prize)}`); updateUI();
+}
+
+/* ----------------- Referral (only from registered name) ----------------- */
+ui.genRef.addEventListener('click', ()=>{
+  if(!S.name){ showToast('Avval ro‘yxatdan o‘ting'); return; }
+  const code = btoa(`${S.name}:${Date.now()}`); const link = `${location.href.split('#')[0]}?ref=${encodeURIComponent(code)}`;
+  ui.refLink = link; // keep local variable
+  showToast('Referral yaratildi. Nusxa olish uchun "Copy" tugmasini bosing.');
+  // put in applyRef input for convenience
+  ui.applyRef.value = code;
+});
+ui.copyRef.addEventListener('click', async ()=>{
+  if(!ui.applyRef.value){ showToast('Referral yo‘q'); return; }
+  try{ await navigator.clipboard.writeText(ui.applyRef.value); showToast('Copied'); }catch(e){ showToast('Copy failed'); }
+});
+ui.applyRefBtn.addEventListener('click', ()=>{
+  const code = (ui.applyRef.value||'').trim(); if(!code){ showToast('Kod kiriting'); return; }
+  try{
+    const decoded = atob(code); const inviter = decoded.split(':')[0]||'inviter';
+    // Since offline, give applying user a bonus and increment invites
+    const bonus = 500; S.coins += bonus; S.refTotal += bonus; S.invites += 1;
+    showToast(`Referral qabul qilindi — +${fmt(bonus)} (inviter: ${inviter})`); updateUI();
+  }catch(e){ showToast('Kod noto‘g‘ri'); }
+});
+
+/* ----------------- Leaderboard (local) ----------------- */
+function saveScoreLocal(){ const name=S.name||('Player'+Math.floor(Math.random()*9999)); const score=Math.floor(S.coins); const k='notcoin_local_v3'; const raw=localStorage.getItem(k); const arr=raw?JSON.parse(raw):[]; arr.push({name,score,date:Date.now()}); arr.sort((a,b)=>b.score-a.score); localStorage.setItem(k, JSON.stringify(arr.slice(0,50))); showToast('Score saqlandi lokal leaderboard'); }
+function renderLocalLeader(){ /* not shown UI currently */ }
+
+/* ----------------- Game loop ----------------- */
+setInterval(()=> tick(), 1000);
+function tick(){
+  if(S.energy < S.maxEnergy) S.energy = Math.min(S.maxEnergy, S.energy + S.energyRegenPerSec);
+  if(S.bots.cps > 0){ const g=S.bots.cps; S.coins += g; S.totalEarned += g; }
+  if(S.boost && S.boost.until && Date.now() >= S.boost.until){ S.boost={mult:1,until:0}; showToast('Boost tugadi',900); }
+  updateUI();
+}
+
+/* ----------------- Navigation & registration ----------------- */
+function showScreen(id){ Object.keys(ui.screens).forEach(k=> ui.screens[k].classList.toggle('active', k===id)); ui.navHome.classList.toggle('active', id==='home'); ui.navShop.classList.toggle('active', id==='shop'); ui.navFriends.classList.toggle('active', id==='friends'); ui.navGift.classList.toggle('active', id==='giftbox'); }
+ui.navHome.addEventListener('click', ()=> showScreen('home'));
+ui.navShop.addEventListener('click', ()=> { showScreen('shop'); renderSkins(); });
+ui.navFriends.addEventListener('click', ()=> showScreen('friends'));
+ui.navGift.addEventListener('click', ()=> { showScreen('giftbox'); renderGifts(); });
+
+function openRegistration(){ document.getElementById('modal').style.display='flex'; }
+function closeRegistration(){ document.getElementById('modal').style.display='none'; }
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  const name = (document.getElementById('regName').value||'').trim().slice(0,24);
+  if(!name){ showToast('Ismingizni kiriting'); return; }
+  S.name = name; saveState(); closeRegistration(); showToast(`Xush kelibsiz, ${name}`); updateUI();
+  // If URL has ?ref=... prefill
+  try{ const params=new URLSearchParams(location.search); const r=params.get('ref'); if(r) document.getElementById('applyRef').value = r; }catch(e){}
+});
+if(!S.name) openRegistration();
+
+/* ----------------- Init render ----------------- */
+renderSkins(); renderGifts(); updateUI(); setInterval(saveState,5000);
+
+/* keyboard shortcuts */
+document.addEventListener('keydown', e=>{ if(e.key==='p'||e.key==='P') saveScoreLocal(); });
+
+</script>
+</body>
+</html>
