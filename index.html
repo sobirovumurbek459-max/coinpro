@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mega Clicker TWA</title>
+    <title>Mega Clicker TWA + Tasks</title>
     <!-- Telegram SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -135,6 +135,40 @@
             <div id="lucky-grid" class="grid grid-cols-2 gap-3 pb-20"></div>
         </div>
 
+        <!-- Tab: Tasks (NEW!) -->
+        <div id="tab-tasks" class="tab-content px-4 py-4">
+            <h2 class="text-xl font-bold text-center orbitron text-yellow-500 mb-6 uppercase">VAZIFALAR</h2>
+            <div class="space-y-4" id="tasks-list">
+                <!-- Vazifa 1 -->
+                <div class="glass p-5 rounded-3xl border border-white/5 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
+                            <i class="fab fa-telegram-plane text-blue-400 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Oripov Play Chat</p>
+                            <p class="text-[10px] text-yellow-500">+200 COIN</p>
+                        </div>
+                    </div>
+                    <button id="btn-task-1" onclick="handleTask(1, 'https://t.me/oripovplaychat', 200)" class="bg-blue-600 px-5 py-2 rounded-xl text-[10px] font-bold active:scale-95">BAJARISH</button>
+                </div>
+
+                <!-- Vazifa 2 -->
+                <div class="glass p-5 rounded-3xl border border-white/5 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
+                            <i class="fab fa-telegram-plane text-blue-400 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Premium Bozor 2025</p>
+                            <p class="text-[10px] text-yellow-500">+200 COIN</p>
+                        </div>
+                    </div>
+                    <button id="btn-task-2" onclick="handleTask(2, 'https://t.me/premiumbozor2025', 200)" class="bg-blue-600 px-5 py-2 rounded-xl text-[10px] font-bold active:scale-95">BAJARISH</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Tab: Promo -->
         <div id="tab-promo" class="tab-content px-4 py-4 pt-10 flex flex-col items-center">
             <div class="glass p-8 rounded-3xl w-full text-center space-y-6">
@@ -163,6 +197,9 @@
         <button onclick="switchTab('lucky')" id="nav-lucky" class="flex flex-col items-center gap-1 opacity-40 transition-all">
             <i class="fas fa-box text-lg"></i><span class="text-[8px] font-bold uppercase">Lucky</span>
         </button>
+        <button onclick="switchTab('tasks')" id="nav-tasks" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-tasks text-lg"></i><span class="text-[8px] font-bold uppercase">Tasks</span>
+        </button>
         <button onclick="switchTab('promo')" id="nav-promo" class="flex flex-col items-center gap-1 opacity-40 transition-all">
             <i class="fas fa-ticket-alt text-lg"></i><span class="text-[8px] font-bold uppercase">Promo</span>
         </button>
@@ -176,7 +213,8 @@
         let state = JSON.parse(localStorage.getItem('mega_clicker_save')) || {
             coins: 0, energy: 1000, energyMax: 1000, clickPower: 1, autoIncome: 0,
             skin: '💰', theme: 'default', hasSellShop: false, inventory: [],
-            ownedSkins: ['💰'], ownedThemes: ['default'], multiplier: 1, luck: 0
+            ownedSkins: ['💰'], ownedThemes: ['default'], multiplier: 1, luck: 0,
+            completedTasks: [] // Bajarilgan vazifalar IDlari
         };
 
         const shopData = {
@@ -223,6 +261,16 @@
             document.getElementById('click-val').innerText = state.clickPower;
             document.getElementById('skin-icon').innerText = state.skin;
 
+            // Vazifalar holatini yangilash
+            state.completedTasks.forEach(id => {
+                const btn = document.getElementById(`btn-task-${id}`);
+                if (btn) {
+                    btn.innerText = "BAJARILDI";
+                    btn.disabled = true;
+                    btn.className = "bg-green-600/30 text-green-400 px-5 py-2 rounded-xl text-[10px] font-bold cursor-default";
+                }
+            });
+
             if (state.hasSellShop) {
                 document.getElementById('sell-shop-area').classList.remove('hidden');
                 const list = document.getElementById('inventory-list');
@@ -245,6 +293,29 @@
             document.getElementById(`nav-${tab}`).classList.add('nav-active');
             if (tab === 'shop') renderShop('upgrade');
             if (tab === 'lucky') renderLucky();
+            if (tab === 'tasks') updateUI();
+        };
+
+        // --- Tasks Logic (NEW) ---
+        window.handleTask = (id, link, reward) => {
+            if (state.completedTasks.includes(id)) return;
+
+            const btn = document.getElementById(`btn-task-${id}`);
+            
+            if (btn.innerText === "BAJARISH") {
+                // Kanalga yuborish
+                tg.openTelegramLink(link);
+                btn.innerText = "TASDIQLASH";
+                btn.className = "bg-yellow-600 px-5 py-2 rounded-xl text-[10px] font-bold active:scale-95";
+                showMsg("Kanalga obuna bo'ling!");
+            } else if (btn.innerText === "TASDIQLASH") {
+                // Mukofot berish
+                state.coins += reward;
+                state.completedTasks.push(id);
+                showMsg(`+${reward} COIN MUKOFOT!`);
+                updateUI();
+                save();
+            }
         };
 
         window.renderShop = (cat) => {
@@ -406,9 +477,9 @@
                         if (state.energy < state.energyMax) state.energy = Math.min(state.energyMax, state.energy + 10);
                         updateUI();
                     }, 1000);
-                    setInterval(save, 15000);
+                    setInterval(save, 10000);
                 }
-            }, 100);
+            }, 50);
         };
     </script>
 </body>
