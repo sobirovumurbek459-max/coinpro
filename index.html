@@ -3,52 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Clicker Pro TWA</title>
-    <!-- Telegram Web App SDK -->
+    <title>Mega Clicker TWA</title>
+    <!-- Telegram SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap');
-        body { font-family: 'Rajdhani', sans-serif; user-select: none; overflow: hidden; background: #020617; color: white; touch-action: manipulation; }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background: #020617;
+            color: white;
+            touch-action: manipulation;
+        }
+
         .orbitron { font-family: 'Orbitron', sans-serif; }
         .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .coin-btn { transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
-        .coin-btn:active { transform: scale(0.92); }
+        
+        .coin-btn { transition: transform 0.1s ease; cursor: pointer; }
+        .coin-btn:active { transform: scale(0.94); }
+
         .nav-active { color: #fbbf24 !important; border-top: 3px solid #fbbf24; opacity: 1 !important; }
-        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-150px) scale(1.2); opacity: 0; } }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
+        }
         .float-text { position: absolute; animation: floatUp 0.8s ease-out forwards; pointer-events: none; font-weight: bold; z-index: 100; }
-        #loot-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; animation: popupIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes popupIn { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-        .tab-content { display: none; height: 100%; overflow-y: auto; padding-bottom: 120px; }
+
+        #loading-overlay { position: fixed; inset: 0; background: #020617; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        
+        .tab-content { display: none; height: 100%; overflow-y: auto; padding-bottom: 110px; }
         .tab-content.active { display: block; }
         .tab-content.active-flex { display: flex; }
+
+        /* Loot Popup */
+        #loot-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            width: 85%;
+            max-width: 320px;
+        }
+
         ::-webkit-scrollbar { width: 0; background: transparent; }
     </style>
 </head>
 <body id="main-body" class="h-screen flex flex-col justify-between">
 
-    <!-- Telegram User Info (Debug uchun) -->
-    <div id="user-tag" class="fixed top-2 left-2 text-[10px] opacity-30 z-50"></div>
-
     <!-- Loading Screen -->
-    <div id="loading-overlay" class="fixed inset-0 bg-[#020617] z-[9999] flex flex-col items-center justify-center transition-opacity duration-500">
-        <div class="text-3xl orbitron text-yellow-500 animate-pulse mb-4">SINXRONIZATSIYA...</div>
-        <div class="w-64 h-1.5 bg-white/10 rounded-full overflow-hidden">
+    <div id="loading-overlay">
+        <div class="text-3xl orbitron text-yellow-500 animate-pulse mb-4">KLIKER 2026</div>
+        <div class="w-48 h-1 bg-white/10 rounded-full overflow-hidden">
             <div id="load-bar" class="h-full bg-yellow-500 w-0 transition-all duration-300"></div>
         </div>
     </div>
 
     <!-- Loot Popup -->
-    <div id="loot-popup" class="glass p-8 rounded-3xl border-2 border-yellow-500/50 text-center min-w-[280px]">
-        <h3 id="loot-title" class="text-yellow-500 font-bold orbitron text-xl mb-4 text-center">YUTUQ!</h3>
-        <div id="loot-icon" class="text-6xl mb-4 text-center">🎁</div>
-        <p id="loot-name" class="text-lg mb-4 font-bold text-center">Noma'lum</p>
+    <div id="loot-popup" class="glass p-8 rounded-[2.5rem] border-2 border-yellow-500/50 text-center">
+        <h3 class="text-yellow-500 font-bold orbitron text-xl mb-4">MUBORAK!</h3>
+        <div id="loot-icon" class="text-6xl mb-4">🎁</div>
+        <p id="loot-name" class="text-lg mb-6 font-bold uppercase tracking-wider"></p>
         <div id="promo-copy-area" class="hidden mb-6 flex flex-col gap-2">
-            <input type="text" id="promo-val-display" readonly class="bg-black/40 p-2 rounded text-center orbitron text-blue-400 border border-white/10 text-sm">
-            <button onclick="window.copyPromo()" class="text-[10px] text-yellow-500 font-bold uppercase tracking-widest">Nusxalash</button>
+            <div class="bg-black/40 p-3 rounded-xl border border-white/10 text-blue-400 orbitron text-sm select-all" id="promo-text"></div>
+            <button onclick="copyToClipboard()" class="text-xs text-yellow-500 font-bold uppercase underline">Nusxalash</button>
         </div>
-        <button onclick="window.closeLoot()" class="w-full bg-yellow-600 py-3 rounded-2xl font-bold orbitron active:scale-95">YOPISH</button>
+        <button onclick="closeLoot()" class="w-full bg-yellow-600 py-3 rounded-2xl font-bold orbitron active:scale-95">DAVOM ETISH</button>
     </div>
 
     <!-- Header Stats -->
@@ -58,69 +84,69 @@
                 <i class="fas fa-coins text-yellow-500 text-xl"></i>
             </div>
             <div>
-                <p id="balance" class="text-lg font-bold orbitron text-yellow-500 leading-none">0</p>
-                <p id="income-rate" class="text-[9px] text-green-400 font-bold mt-1 uppercase">+0/sek</p>
+                <p id="balance" class="text-xl font-bold orbitron text-yellow-500 leading-none">0</p>
+                <p id="income-rate" class="text-[9px] text-green-400 font-bold mt-1">+0/sek</p>
             </div>
         </div>
         <div class="text-right">
             <div class="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden mb-1">
                 <div id="energy-bar" class="h-full bg-yellow-500 transition-all" style="width: 100%"></div>
             </div>
-            <p class="text-[9px] opacity-60 font-bold uppercase tracking-tighter"><span id="energy-cur">1000</span> / <span id="energy-max">1000</span></p>
+            <p class="text-[9px] opacity-60 font-bold"><span id="energy-cur">1000</span> / <span id="energy-max">1000</span></p>
         </div>
     </header>
 
     <!-- Main Content -->
     <main class="flex-1 relative overflow-hidden">
         
-        <!-- Home -->
+        <!-- Tab: Home -->
         <div id="tab-home" class="tab-content active active-flex flex-col items-center justify-center">
-            <div id="main-coin" class="coin-btn w-64 h-64 rounded-full bg-gradient-to-b from-yellow-400 to-yellow-600 border-[10px] border-yellow-700 flex items-center justify-center text-7xl shadow-[0_0_60px_rgba(234,179,8,0.2)]">
+            <div id="main-coin" class="coin-btn w-64 h-64 rounded-full bg-gradient-to-b from-yellow-400 to-yellow-600 border-[10px] border-yellow-700 flex items-center justify-center text-8xl shadow-[0_0_80px_rgba(234,179,8,0.2)]">
                 <span id="skin-icon">💰</span>
             </div>
-            <div class="mt-10 text-center">
-                <h2 id="msg-box" class="text-lg font-bold orbitron tracking-widest text-white/80 uppercase">Kliklang!</h2>
-                <div id="bonus-badge" class="hidden text-[9px] bg-yellow-500 text-black px-2 py-0.5 rounded-full font-bold animate-bounce mb-2">2X ACTIVE</div>
-                <p class="text-xs opacity-50 uppercase font-bold tracking-widest">Kuch: +<span id="click-val">1</span></p>
+            <div class="mt-12 text-center">
+                <h2 id="msg-box" class="text-lg font-bold orbitron tracking-widest text-white/80">BOSING!</h2>
+                <div id="bonus-badge" class="hidden text-[10px] bg-yellow-500 text-black px-3 py-1 rounded-full font-bold animate-bounce mb-2">2X ACTIVE</div>
+                <p class="text-xs opacity-50 uppercase font-bold">Har bir klik: +<span id="click-val">1</span></p>
             </div>
         </div>
 
-        <!-- Shop -->
+        <!-- Tab: Shop -->
         <div id="tab-shop" class="tab-content px-4 py-4">
             <div class="flex gap-2 overflow-x-auto no-scrollbar mb-6 pb-2">
-                <button onclick="window.renderShop('upgrade')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap bg-white/10">Upgrade</button>
-                <button onclick="window.renderShop('skins')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">Skins</button>
-                <button onclick="window.renderShop('ui')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">UI</button>
-                <button onclick="window.renderShop('new')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">New</button>
-                <button onclick="window.renderShop('robot')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">Miners</button>
+                <button onclick="renderShop('upgrade')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap bg-white/10">Upgrade</button>
+                <button onclick="renderShop('skins')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">Skins</button>
+                <button onclick="renderShop('ui')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">UI</button>
+                <button onclick="renderShop('new')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">New</button>
+                <button onclick="renderShop('robot')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">Miners</button>
             </div>
-            <div id="shop-list" class="space-y-3 pb-4"></div>
-            <div id="sell-shop-area" class="mt-6 hidden mb-10">
-                <div class="p-6 glass border-2 border-green-500/30 rounded-[2rem]">
+            <div id="shop-list" class="space-y-3"></div>
+            <div id="sell-shop-area" class="mt-8 hidden mb-10">
+                <div class="p-6 glass border-2 border-green-500/30 rounded-[2.5rem]">
                     <h3 class="text-green-500 font-bold mb-4 text-center orbitron text-sm">SOTUV MARKAZI</h3>
                     <div id="inventory-list" class="space-y-2"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Lucky Box -->
+        <!-- Tab: Lucky -->
         <div id="tab-lucky" class="tab-content px-4 py-4">
-            <h2 class="text-xl font-bold text-center orbitron text-purple-500 mb-6 uppercase">Lucky Boxes</h2>
+            <h2 class="text-xl font-bold text-center orbitron text-purple-500 mb-6 uppercase">Lucky Boxes (15)</h2>
             <div id="lucky-grid" class="grid grid-cols-2 gap-3 pb-20"></div>
         </div>
 
-        <!-- Promo -->
-        <div id="tab-promo" class="tab-content px-4 py-4 pt-6 flex flex-col items-center">
+        <!-- Tab: Promo -->
+        <div id="tab-promo" class="tab-content px-4 py-4 pt-10 flex flex-col items-center">
             <div class="glass p-8 rounded-3xl w-full text-center space-y-6">
-                <h3 class="orbitron text-blue-500 text-lg font-bold uppercase">Promo Kod</h3>
-                <input type="text" id="promo-input" placeholder="Kodni yozing..." class="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-center outline-none focus:border-blue-500">
-                <button onclick="window.handlePromo()" class="w-full bg-blue-600 py-4 rounded-2xl font-bold orbitron active:scale-95">TASDIQLASH</button>
+                <h3 class="orbitron text-blue-500 text-lg font-bold">PROMO KOD</h3>
+                <input type="text" id="promo-input" placeholder="Kodni kiriting..." class="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-center outline-none focus:border-blue-500 transition-all">
+                <button onclick="handlePromo()" class="w-full bg-blue-600 py-4 rounded-2xl font-bold orbitron active:scale-95">TASDIQLASH</button>
             </div>
-            <div id="admin-pnl" class="hidden mt-6 p-6 glass border-2 border-red-500/30 rounded-3xl w-full space-y-4">
+            <div id="admin-pnl" class="hidden mt-8 p-6 glass border-2 border-red-500/30 rounded-3xl w-full space-y-4">
                 <h3 class="text-red-500 font-bold text-center orbitron text-xs">ADMIN PANEL</h3>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="window.adminAction('money')" class="bg-red-900/40 p-3 rounded-xl text-[10px] font-bold">+1M $</button>
-                    <button onclick="window.adminAction('energy')" class="bg-red-900/40 p-3 rounded-xl text-[10px] font-bold">MAX E.</button>
+                    <button onclick="adminAction('money')" class="bg-red-900/40 p-4 rounded-xl text-xs font-bold">+1M $</button>
+                    <button onclick="adminAction('energy')" class="bg-red-900/40 p-4 rounded-xl text-xs font-bold">FULL E.</button>
                 </div>
             </div>
         </div>
@@ -128,47 +154,31 @@
 
     <!-- Navigation -->
     <nav class="fixed bottom-0 left-0 w-full h-20 glass border-t border-white/10 flex justify-around items-center px-4 z-50">
-        <button onclick="window.switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 nav-active opacity-40 transition-all">
-            <i class="fas fa-home text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Home</span>
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 nav-active opacity-40 transition-all">
+            <i class="fas fa-home text-lg"></i><span class="text-[8px] font-bold uppercase">Home</span>
         </button>
-        <button onclick="window.switchTab('shop')" id="nav-shop" class="flex flex-col items-center gap-1 opacity-40 transition-all">
-            <i class="fas fa-shopping-cart text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Shop</span>
+        <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-shopping-cart text-lg"></i><span class="text-[8px] font-bold uppercase">Shop</span>
         </button>
-        <button onclick="window.switchTab('lucky')" id="nav-lucky" class="flex flex-col items-center gap-1 opacity-40 transition-all">
-            <i class="fas fa-box text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Lucky</span>
+        <button onclick="switchTab('lucky')" id="nav-lucky" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-box text-lg"></i><span class="text-[8px] font-bold uppercase">Lucky</span>
         </button>
-        <button onclick="window.switchTab('promo')" id="nav-promo" class="flex flex-col items-center gap-1 opacity-40 transition-all">
-            <i class="fas fa-ticket-alt text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Promo</span>
+        <button onclick="switchTab('promo')" id="nav-promo" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-ticket-alt text-lg"></i><span class="text-[8px] font-bold uppercase">Promo</span>
         </button>
     </nav>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Telegram Web App init
+    <script>
+        // Data & State
         const tg = window.Telegram.WebApp;
         tg.expand();
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            document.getElementById('user-tag').innerText = `@${tg.initDataUnsafe.user.username || 'User'}`;
-        }
 
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'clicker-pro-twa-2025';
-
-        let state = {
+        let state = JSON.parse(localStorage.getItem('mega_clicker_save')) || {
             coins: 0, energy: 1000, energyMax: 1000, clickPower: 1, autoIncome: 0,
             skin: '💰', theme: 'default', hasSellShop: false, inventory: [],
-            ownedSkins: ['💰'], ownedThemes: ['default'], multiplier: 1, luckBonus: 0
+            ownedSkins: ['💰'], ownedThemes: ['default'], multiplier: 1, luck: 0
         };
 
-        let user = null;
-
-        // Content
         const shopData = {
             upgrade: [
                 { id: 'u1', name: 'Klik Kuchaytirgich', desc: '+1 har klikda', price: 150, type: 'click' },
@@ -179,15 +189,15 @@
                 id: `s${i+1}`, name: `Skin ${i+1}`, icon: ['🪙','💎','⭐','₿','🔥','🚀','🪐','👽','🤖','⚡','🍀','🧊','🧨','🧬','🧿'][i],
                 price: (i+1) * 5000, bonus: (i+1) * 3
             })),
-            ui: [{ id: 'ui1', name: 'Cyber Neon', style: 'neon', price: 20000 }, { id: 'ui2', name: 'Imperial Gold', style: 'gold', price: 100000 }],
+            ui: [{ id: 'ui1', name: 'Cyber Neon', style: 'neon', price: 20000 }, { id: 'ui2', name: 'Royal Gold', style: 'gold', price: 100000 }],
             new: [
-                { id: 'n1', name: 'Sell Shop (Sotuv)', desc: 'Bozorni ochish', price: 30000, type: 'sellshop' },
-                { id: 'n2', name: 'Energy Drink', desc: 'Energiyani to\'ldirish', price: 5000, type: 'energy_drink' },
-                { id: 'n3', name: 'Luck Charm', desc: 'Omad +20%', price: 75000, type: 'luck_charm' },
-                { id: 'n4', name: 'Golden Magnet', desc: '2 daqiqa 2X', price: 40000, type: 'magnet' }
+                { id: 'n1', name: 'Sell Shop (Bozor)', desc: 'Buyumlarni sotish uchun', price: 30000, type: 'sellshop' },
+                { id: 'n2', name: 'Energy Drink', desc: 'Energiyani to\'ldirish', price: 5000, type: 'fill_energy' },
+                { id: 'n3', name: 'Omad Tumori', desc: 'Lucky box +20%', price: 75000, type: 'luck_boost' },
+                { id: 'n4', name: 'Oltin Magnit', desc: '2 daqiqa 2X daromad', price: 40000, type: 'magnet' }
             ],
             robot: Array.from({length: 10}, (_, i) => ({
-                id: `r${i+1}`, name: `Miner v${i+1}`, desc: `Sek +${(i+1)*10}`, price: Math.pow(i+2, 4) * 1000, income: (i+1)*10
+                id: `r${i+1}`, name: `Miner v${i+1}`, desc: `Sek +${(i+1)*12}`, price: Math.pow(i+2, 4) * 1000, income: (i+1)*12
             }))
         };
 
@@ -196,27 +206,13 @@
             color: ['#64748b','#3b82f6','#22c55e','#eab308','#a855f7','#ef4444','#06b6d4','#f97316','#ec4899','#6366f1','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#f43f5e'][i]
         }));
 
-        const loots = [
-            { name: 'Eski Tanga', price: 500, icon: '🪙' }, { name: 'Siniq Tishli', price: 1200, icon: '⚙️' },
-            { name: 'Oltin Plita', price: 15000, icon: '🧱' }, { name: 'Almaz Parcha', price: 45000, icon: '💎' }
+        const itemsLoot = [
+            { name: 'Eski Tanga', price: 500, icon: '🪙' }, { name: 'Kumush Uzuk', price: 4000, icon: '💍' },
+            { name: 'Oltin Shaxmat', price: 15000, icon: '♟️' }, { name: 'Almaz', price: 50000, icon: '💎' }
         ];
 
-        // Functions
-        async function load() {
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'save', 'state');
-                const snap = await getDoc(docRef);
-                if (snap.exists()) {
-                    state = { ...state, ...snap.data() };
-                    applyTheme(state.theme);
-                }
-                updateUI();
-            } catch (e) { console.error(e); }
-        }
-
-        async function save() {
-            if (user) await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'save', 'state'), state);
-        }
+        // Core Functions
+        function save() { localStorage.setItem('mega_clicker_save', JSON.stringify(state)); }
 
         function updateUI() {
             document.getElementById('balance').innerText = Math.floor(state.coins).toLocaleString();
@@ -230,13 +226,12 @@
             if (state.hasSellShop) {
                 document.getElementById('sell-shop-area').classList.remove('hidden');
                 const list = document.getElementById('inventory-list');
-                list.innerHTML = state.inventory.length ? '' : '<p class="text-[10px] opacity-30 text-center py-4 italic">Bozor bo\'sh</p>';
+                list.innerHTML = state.inventory.length ? '' : '<p class="text-[10px] opacity-30 text-center py-4">Inventory bo\'sh</p>';
                 state.inventory.forEach((item, i) => {
                     const row = document.createElement('div');
                     row.className = 'flex justify-between items-center glass p-3 rounded-2xl border border-white/5';
-                    row.innerHTML = `
-                        <div class="flex items-center gap-3"><span class="text-xl">${item.icon}</span><div><p class="font-bold text-xs">${item.name}</p><p class="text-[9px] text-green-400">$${item.price}</p></div></div>
-                        <button onclick="window.sellItem(${i})" class="bg-green-600/20 text-green-400 border border-green-500/30 px-3 py-1 rounded-lg text-[10px] font-bold">SOTISH</button>`;
+                    row.innerHTML = `<div class="flex items-center gap-3"><span class="text-xl">${item.icon}</span><div><p class="font-bold text-xs">${item.name}</p><p class="text-[9px] text-green-400">$${item.price}</p></div></div>
+                                    <button onclick="sellItem(${i})" class="bg-green-600/20 text-green-400 border border-green-500/30 px-3 py-1 rounded-lg text-xs font-bold active:scale-95">SOTISH</button>`;
                     list.appendChild(row);
                 });
             }
@@ -248,7 +243,7 @@
             const target = document.getElementById(`tab-${tab}`);
             if (tab === 'home') target.classList.add('active', 'active-flex'); else target.classList.add('active');
             document.getElementById(`nav-${tab}`).classList.add('nav-active');
-            if (tab === 'shop') window.renderShop('upgrade');
+            if (tab === 'shop') renderShop('upgrade');
             if (tab === 'lucky') renderLucky();
         };
 
@@ -261,19 +256,18 @@
                 const card = document.createElement('div');
                 card.className = 'glass p-4 rounded-2xl flex justify-between items-center border border-white/5';
                 let isOwned = (cat === 'skins' && state.ownedSkins.includes(item.icon)) || (cat === 'ui' && state.ownedThemes.includes(item.style));
-                let btnTxt = isOwned ? ((state.skin === item.icon || state.theme === item.style) ? "FAOL" : "TANLASH") : `$${item.price.toLocaleString()}`;
-                card.innerHTML = `
-                    <div class="flex items-center gap-4"><div class="w-10 h-10 glass rounded-xl flex items-center justify-center text-xl">${item.icon || '🛠️'}</div>
+                let btnTxt = isOwned ? ((state.skin === item.icon || state.theme === item.style) ? "FAOL" : "KIYISH") : `$${item.price.toLocaleString()}`;
+                card.innerHTML = `<div class="flex items-center gap-4"><div class="w-10 h-10 glass rounded-xl flex items-center justify-center text-xl">${item.icon || '🛠️'}</div>
                     <div><p class="font-bold text-xs uppercase">${item.name}</p><p class="text-[9px] opacity-50">${item.desc || ('Bonus: +'+item.bonus)}</p></div></div>
-                    <button onclick="window.processBuy('${cat}', '${item.id}')" class="bg-yellow-600 px-4 py-2 rounded-xl text-[10px] font-bold active:scale-95 shadow-lg shadow-yellow-600/10">${btnTxt}</button>`;
+                    <button onclick="processBuy('${cat}', '${item.id}')" class="bg-yellow-600 px-4 py-2 rounded-xl text-[10px] font-bold active:scale-95 shadow-lg shadow-yellow-600/10">${btnTxt}</button>`;
                 list.appendChild(card);
             });
         };
 
         window.processBuy = (cat, id) => {
             const item = shopData[cat].find(i => i.id === id);
-            if (cat === 'skins' && state.ownedSkins.includes(item.icon)) { state.skin = item.icon; updateUI(); window.renderShop(cat); save(); return; }
-            if (cat === 'ui' && state.ownedThemes.includes(item.style)) { applyTheme(item.style); updateUI(); window.renderShop(cat); save(); return; }
+            if (cat === 'skins' && state.ownedSkins.includes(item.icon)) { state.skin = item.icon; updateUI(); renderShop(cat); save(); return; }
+            if (cat === 'ui' && state.ownedThemes.includes(item.style)) { applyTheme(item.style); updateUI(); renderShop(cat); save(); return; }
             if (state.coins >= item.price) {
                 state.coins -= item.price;
                 if (cat === 'upgrade') {
@@ -285,11 +279,11 @@
                 else if (cat === 'ui') state.ownedThemes.push(item.style);
                 else if (cat === 'new') {
                     if (item.type === 'sellshop') state.hasSellShop = true;
-                    else if (item.type === 'energy_drink') state.energy = state.energyMax;
-                    else if (item.type === 'luck_charm') state.luckBonus += 0.2;
-                    else if (item.type === 'magnet') activateMagnet();
+                    if (item.type === 'fill_energy') state.energy = state.energyMax;
+                    if (item.type === 'luck_boost') state.luck += 0.2;
+                    if (item.type === 'magnet') startMagnet();
                 } else if (cat === 'robot') { state.autoIncome += item.income; item.price = Math.floor(item.price * 1.5); }
-                updateUI(); window.renderShop(cat); save(); showMsg("OK!");
+                updateUI(); renderShop(cat); save(); showMsg("OK!");
             } else showMsg("PUL KAM!");
         };
 
@@ -299,7 +293,7 @@
             luckyBoxes.forEach(box => {
                 const b = document.createElement('button');
                 b.onclick = () => openBox(box);
-                b.className = 'glass p-6 rounded-[2rem] flex flex-col items-center gap-3 border-b-4 active:scale-95 transition-all';
+                b.className = 'glass p-6 rounded-[2rem] flex flex-col items-center gap-3 border-b-4 active:scale-95';
                 b.style.borderColor = box.color;
                 b.innerHTML = `<i class="fas fa-gift text-2xl" style="color:${box.color}"></i><p class="text-[9px] font-bold orbitron uppercase">${box.name}</p><p class="text-[8px] opacity-60">$${box.price.toLocaleString()}</p>`;
                 grid.appendChild(b);
@@ -309,30 +303,29 @@
         function openBox(box) {
             if (state.coins >= box.price) {
                 state.coins -= box.price;
-                const luck = 0.2 + state.luckBonus;
-                const roll = Math.random();
-                let loot = null;
-                if (roll < luck) {
+                const luckVal = 0.2 + state.luck;
+                if (Math.random() < luckVal) {
                     const promo = "LUCKY" + Math.floor(1000 + Math.random() * 8999);
-                    loot = { name: `PROMO: ${promo}`, icon: '🎟️', isPromo: true, val: promo };
+                    showLoot({ name: `PROMO: ${promo}`, icon: '🎟️', isPromo: true, val: promo });
                 } else {
-                    const item = loots[Math.floor(Math.random() * loots.length)];
-                    state.inventory.push({...item}); loot = {...item};
+                    const item = itemsLoot[Math.floor(Math.random() * itemsLoot.length)];
+                    state.inventory.push({...item});
+                    showLoot(item);
                 }
-                showLoot(loot); updateUI(); save();
+                updateUI(); save();
             } else showMsg("PUL KAM!");
         }
 
         window.sellItem = (i) => {
             state.coins += state.inventory[i].price;
             state.inventory.splice(i, 1);
-            updateUI(); save(); showMsg("SOTILDI!");
+            updateUI(); save();
         };
 
         window.handlePromo = () => {
             const val = document.getElementById('promo-input').value.trim();
             if (val === 'richman2025free') { document.getElementById('admin-pnl').classList.remove('hidden'); showMsg("ADMIN!"); }
-            else if (val.startsWith('LUCKY')) { state.coins += 5000; showMsg("+5,000 $!"); }
+            else if (val.startsWith('LUCKY')) { state.coins += 5000; showMsg("+5k $!"); }
             else showMsg("XATO!");
             document.getElementById('promo-input').value = ''; updateUI(); save();
         };
@@ -345,10 +338,10 @@
 
         window.closeLoot = () => { document.getElementById('loot-popup').style.display = 'none'; };
 
-        window.copyPromo = () => {
-            const val = document.getElementById("promo-val-display").value;
+        window.copyToClipboard = () => {
+            const text = document.getElementById('promo-text').innerText;
             const temp = document.createElement('input');
-            document.body.appendChild(temp); temp.value = val; temp.select();
+            document.body.appendChild(temp); temp.value = text; temp.select();
             document.execCommand('copy'); document.body.removeChild(temp);
             showMsg("NUSXALANDI!");
         };
@@ -357,14 +350,14 @@
             document.getElementById('loot-icon').innerText = loot.icon;
             document.getElementById('loot-name').innerText = loot.name;
             const copyArea = document.getElementById('promo-copy-area');
-            if (loot.isPromo) { copyArea.classList.remove('hidden'); document.getElementById('promo-val-display').value = loot.val; }
+            if (loot.isPromo) { copyArea.classList.remove('hidden'); document.getElementById('promo-text').innerText = loot.val; }
             else copyArea.classList.add('hidden');
             document.getElementById('loot-popup').style.display = 'block';
         }
 
         function showMsg(m) {
             const b = document.getElementById('msg-box'); b.innerText = m;
-            setTimeout(() => { b.innerText = "KLIKLANG!"; }, 2000);
+            setTimeout(() => { b.innerText = "BOSING!"; }, 2000);
         }
 
         function applyTheme(style) {
@@ -372,7 +365,7 @@
             document.getElementById('main-body').className = `h-screen flex flex-col justify-between ui-${style}`;
         }
 
-        function activateMagnet() {
+        function startMagnet() {
             state.multiplier = 2; document.getElementById('bonus-badge').classList.remove('hidden');
             setTimeout(() => { state.multiplier = 1; document.getElementById('bonus-badge').classList.add('hidden'); }, 120000);
         }
@@ -383,6 +376,7 @@
             setTimeout(() => { clearInterval(timer); state.energy = old; }, 30000);
         }
 
+        // --- Main Event & Loops ---
         document.getElementById('main-coin').onclick = (e) => {
             if (state.energy >= 1) {
                 state.energy -= 1;
@@ -395,38 +389,27 @@
                 f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px';
                 f.innerText = `+${Math.floor(gain)}`; document.body.appendChild(f);
                 setTimeout(() => f.remove(), 800); updateUI();
-            } else showMsg("ENERGIYA TUGADI!");
+            } else showMsg("ENERGIYA YO'Q!");
         };
 
-        async function startApp() {
-            document.getElementById('load-bar').style.width = '30%';
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
-                else await signInAnonymously(auth);
-            } catch (e) {
-                console.error(e);
-                setTimeout(() => document.getElementById('loading-overlay').remove(), 1000);
-            }
-        }
-
-        onAuthStateChanged(auth, async (u) => {
-            if (u) {
-                user = u; await load();
-                document.getElementById('load-bar').style.width = '100%';
-                setTimeout(() => {
+        window.onload = () => {
+            let p = 0;
+            const iv = setInterval(() => {
+                p += 10; document.getElementById('load-bar').style.width = p + '%';
+                if (p >= 100) {
+                    clearInterval(iv);
                     document.getElementById('loading-overlay').style.opacity = '0';
                     setTimeout(() => document.getElementById('loading-overlay').remove(), 500);
+                    updateUI();
                     setInterval(() => {
                         if (state.autoIncome > 0) state.coins += (state.autoIncome * state.multiplier);
                         if (state.energy < state.energyMax) state.energy = Math.min(state.energyMax, state.energy + 10);
                         updateUI();
                     }, 1000);
                     setInterval(save, 15000);
-                }, 500);
-            }
-        });
-
-        startApp();
+                }
+            }, 100);
+        };
     </script>
 </body>
 </html>
