@@ -1,564 +1,433 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Notcoin-style — Updated Skins & Energy</title>
-<style>
-:root{
-  --bg:#041026; --card:#0e1630; --muted:#9fb0ff;
-  --accent:#7c5cff; --glass: rgba(255,255,255,0.03);
-  --coin-shadow: 0 8px 30px rgba(0,0,0,0.5);
-  --gray-empty: #1b2433;
-}
-*{box-sizing:border-box}
-html,body{height:100%; margin:0; font-family:Inter, Roboto, Arial, sans-serif; background:linear-gradient(180deg,#02101f,#041026); color:#eaf0ff}
-.app{max-width:980px; margin:0 auto; height:100vh; display:flex; flex-direction:column}
-.header{display:flex; justify-content:space-between; align-items:center; padding:12px}
-.brand{font-weight:800}
-.pills{display:flex; gap:8px}
-.pill{background:var(--glass); padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,0.03)}
-main{flex:1; padding:12px; overflow:auto}
-.screen{display:none}
-.screen.active{display:block}
-.center{display:flex; flex-direction:column; align-items:center; gap:12px}
-.coin-btn{width:min(66vw,360px); aspect-ratio:1/1; border-radius:50%; display:grid; place-items:center; font-size:clamp(36px,10vw,88px); cursor:pointer; border:10px solid rgba(255,255,255,0.03); box-shadow: var(--coin-shadow); position:relative; overflow:hidden; transition:transform .08s, filter .15s}
-.coin-btn.disabled{filter:grayscale(.9) contrast(.8) brightness(.7); cursor:not-allowed}
-.coin-inner{width:78%; height:78%; border-radius:50%; display:grid; place-items:center; font-weight:900; color:#2b1b00; font-size:36px; text-shadow:0 1px 0 rgba(255,255,255,0.25)}
-.coin-gloss{position:absolute; inset:0; pointer-events:none; background: radial-gradient(120% 60% at 20% 20%, rgba(255,255,255,0.35), transparent 20%), linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.05)); mix-blend-mode:overlay}
-.coin-btn:active{transform:scale(.96)}
-.energy-bar{width:86%; height:18px; background:var(--gray-empty); border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,0.03); display:flex}
-.energy-fill{height:100%; background:linear-gradient(90deg,#ffdd55,#7cffb0); transition:width .2s linear}
-.energy-empty{height:100%; background:#2b3347}
-.row{display:flex; gap:8px; align-items:center}
-.card{background:var(--card); padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); margin-bottom:12px}
-.hint{font-size:13px; color:var(--muted)}
-.bottom-nav{display:flex; border-top:1px solid rgba(255,255,255,0.03); background:linear-gradient(180deg,#041026,#02101f)}
-.nav-btn{flex:1;padding:12px;border:0;background:transparent;color:#dfe8ff;font-weight:800; cursor:pointer}
-.nav-btn.active{background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
-.shop-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-@media(min-width:720px){ .shop-grid{grid-template-columns:repeat(3,1fr)} }
-.btn{padding:8px 10px;border-radius:10px;border:0;cursor:pointer;font-weight:800}
-.btn.primary{background:linear-gradient(180deg,var(--accent),#613bff); color:#06102a}
-.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.03); color:#e8f0ff}
-.skin-swatch{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:900; box-shadow: var(--coin-shadow); color:#08102a}
-.skin-label{font-weight:800}
-.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:92px; background:#0f1431; padding:10px 14px; border-radius:10px; display:none}
-.modal-back{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center}
-.modal{background:#08122a; padding:18px; border-radius:12px; width:min(92%,520px); border:1px solid rgba(255,255,255,0.04)}
-.input{width:100%; padding:10px; border-radius:8px; border:0; background:#09132a; color:#dfe8ff}
-.small{font-size:13px;color:var(--muted)}
-.leader{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
-.badge{background:#0b1430; padding:6px 8px; border-radius:10px; font-weight:800; display:inline-block}
-.gift-visual{width:72px;height:72px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff; box-shadow: 0 8px 30px rgba(0,0,0,0.5); font-size:20px}
-.gift-visual.gold{background:linear-gradient(180deg,#ffd86b,#ffb84d)}
-.gift-visual.blue{background:linear-gradient(180deg,#6bcfff,#3e9eff)}
-.gift-visual.red{background:linear-gradient(180deg,#ff7b7b,#ff3b3b)}
-.gift-visual.purple{background:linear-gradient(180deg,#b57cff,#8a52ff)}
-.gift-visual.green{background:linear-gradient(180deg,#2dd1a3,#1bb07f)}
-.gift-visual.dark{background:linear-gradient(180deg,#333333,#111111)}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Clicker Pro TWA</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap');
+        body { font-family: 'Rajdhani', sans-serif; user-select: none; overflow: hidden; background: #020617; color: white; touch-action: manipulation; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .coin-btn { transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
+        .coin-btn:active { transform: scale(0.92); }
+        .nav-active { color: #fbbf24 !important; border-top: 3px solid #fbbf24; opacity: 1 !important; }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-150px) scale(1.2); opacity: 0; } }
+        .float-text { position: absolute; animation: floatUp 0.8s ease-out forwards; pointer-events: none; font-weight: bold; z-index: 100; }
+        #loot-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; animation: popupIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popupIn { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        .tab-content { display: none; height: 100%; overflow-y: auto; padding-bottom: 120px; }
+        .tab-content.active { display: block; }
+        .tab-content.active-flex { display: flex; }
+        ::-webkit-scrollbar { width: 0; background: transparent; }
+    </style>
 </head>
-<body>
-<div class="app">
-  <div class="header">
-    <div class="brand">ClickCoin Pro</div>
-    <div class="pills">
-      <div class="pill">🪙 <span id="uiCoins">0</span></div>
-      <div class="pill">💎 <span id="uiGems">0</span></div>
+<body id="main-body" class="h-screen flex flex-col justify-between">
+
+    <!-- Telegram User Info (Debug uchun) -->
+    <div id="user-tag" class="fixed top-2 left-2 text-[10px] opacity-30 z-50"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-overlay" class="fixed inset-0 bg-[#020617] z-[9999] flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="text-3xl orbitron text-yellow-500 animate-pulse mb-4">SINXRONIZATSIYA...</div>
+        <div class="w-64 h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="load-bar" class="h-full bg-yellow-500 w-0 transition-all duration-300"></div>
+        </div>
     </div>
-  </div>
 
-  <main>
-    <!-- HOME -->
-    <section id="home" class="screen active">
-      <div class="center">
-        <div style="width:100%;display:flex;justify-content:space-between;align-items:center">
-          <div class="small">Ishlangan: <b id="uiTotal">0</b></div>
-          <div class="small">Tap Lv: <b id="uiTapLevel">0</b></div>
+    <!-- Loot Popup -->
+    <div id="loot-popup" class="glass p-8 rounded-3xl border-2 border-yellow-500/50 text-center min-w-[280px]">
+        <h3 id="loot-title" class="text-yellow-500 font-bold orbitron text-xl mb-4 text-center">YUTUQ!</h3>
+        <div id="loot-icon" class="text-6xl mb-4 text-center">🎁</div>
+        <p id="loot-name" class="text-lg mb-4 font-bold text-center">Noma'lum</p>
+        <div id="promo-copy-area" class="hidden mb-6 flex flex-col gap-2">
+            <input type="text" id="promo-val-display" readonly class="bg-black/40 p-2 rounded text-center orbitron text-blue-400 border border-white/10 text-sm">
+            <button onclick="window.copyPromo()" class="text-[10px] text-yellow-500 font-bold uppercase tracking-widest">Nusxalash</button>
         </div>
-
-        <div id="coinBtn" class="coin-btn" title="Tap to earn">
-          <div class="coin-inner" id="coinInner">🟡</div>
-          <div class="coin-gloss"></div>
-        </div>
-
-        <div style="width:100%;display:flex;flex-direction:column;align-items:center">
-          <div class="energy-bar" aria-label="energy">
-            <div id="energyFill" class="energy-fill" style="width:100%"></div>
-            <div id="energyEmpty" class="energy-empty" style="width:0%"></div>
-          </div>
-          <div class="small" style="margin-top:6px">Energy: <span id="uiEnergy">100</span>/<span id="uiMaxEnergy">100</span></div>
-        </div>
-
-        <div style="width:86%;display:flex;gap:8px;justify-content:space-between">
-          <button id="btnBoost" class="btn primary">Buy 2× Boost (<span id="priceBoost">150</span>)</button>
-          <button id="btnChest" class="btn ghost">Lucky Chest (Buy)</button>
-        </div>
-
-        <div class="card" style="width:86%;text-align:left">
-          <div class="small">Bots: <b id="uiBots">0</b> • Auto income: <b id="uiCPS">0</b>/s</div>
-          <div class="small">Skin: <b id="uiSkin">Classic</b></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SHOP -->
-    <section id="shop" class="screen">
-      <h3>Shop</h3>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div style="font-weight:800">Tap Upgrade</div>
-            <div class="small">+1 per purchase</div>
-          </div>
-          <div style="text-align:right">
-            <div class="small">Price</div>
-            <div class="badge" id="priceTap">20</div>
-            <div style="margin-top:8px"><button id="buyTap" class="btn primary">Buy</button></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div style="font-weight:800">Buy Energy (Full refill)</div>
-            <div class="small">Toʻliq energiyani sotib oladi</div>
-          </div>
-          <div style="text-align:right">
-            <div class="small">Price</div>
-            <div class="badge" id="priceEnergy">5000</div>
-            <div style="margin-top:8px"><button id="buyEnergy" class="btn primary">Buy Full</button></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div style="font-weight:800">Auto Bot</div>
-            <div class="small">Each bot +1 coin/s</div>
-          </div>
-          <div style="text-align:right">
-            <div class="small">Price</div>
-            <div class="badge" id="priceBot">200</div>
-            <div style="margin-top:8px"><button id="buyBot" class="btn primary">Buy</button></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h4>Skins (9)</h4>
-        <div id="skinsGrid" class="shop-grid"></div>
-      </div>
-    </section>
-
-    <!-- FRIENDS -->
-    <section id="friends" class="screen">
-      <h3>Friends & Referral</h3>
-      <div class="card">
-        <div class="small">Siz ro'yxatdan o'tgan ismingiz: <b id="uiName">-</b></div>
-        <div class="small" style="margin-top:8px">Referral kodni o'zingiz yaratib olasiz — boshqa ism bilan emas, faqat siz ro'yxatdan o'tgan ism orqali.</div>
-
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button id="genRef" class="btn primary">Generate Referral Link</button>
-          <button id="copyRef" class="btn ghost">Copy</button>
-        </div>
-
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <input id="applyRef" class="input" placeholder="Do'st kodini bu yerga paste qil" />
-          <button id="applyRefBtn" class="btn primary">Apply</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="small">Invited: <b id="uiInvited">0</b></div>
-        <div class="small">Referral bonus total: <b id="uiRefTotal">0</b></div>
-      </div>
-    </section>
-
-    <!-- GIFTBOX -->
-    <section id="giftbox" class="screen">
-      <h3>Gift Boxes</h3>
-      <div class="card small">Free box — kuniga 1 marta. Qolgan boxlar ochish uchun coins talab qiladi.</div>
-      <div id="giftGrid" class="shop-grid" style="margin-top:12px"></div>
-    </section>
-
-  </main>
-
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="navHome">🏠 Home</button>
-    <button class="nav-btn" id="navShop">🛒 Shop</button>
-    <button class="nav-btn" id="navFriends">👥 Friends</button>
-    <button class="nav-btn" id="navGift">🎁 Giftbox</button>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
-<!-- Registration modal -->
-<div id="modal" class="modal-back" style="display:flex">
-  <div class="modal">
-    <h3>Ro'yxatdan o'tish</h3>
-    <div class="small">Iltimos, ismingizni kiriting (play nickname). Bu ism Friends sahifasida ishlatiladi.</div>
-    <input id="regName" class="input" placeholder="Ism (max 24)" maxlength="24" style="margin-top:8px" />
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
-      <button id="btnStart" class="btn primary">Boshlash</button>
+        <button onclick="window.closeLoot()" class="w-full bg-yellow-600 py-3 rounded-2xl font-bold orbitron active:scale-95">YOPISH</button>
     </div>
-  </div>
-</div>
 
-<script>
-/* ----------------- State & Defaults ----------------- */
-const KEY = 'notcoin_v5_state';
-const defaultState = () => ({
-  name: null,
-  coins: 0,
-  gems: 0,
-  totalEarned: 0,
-  perTap: 1,
-  tapLevel: 0,
-  maxEnergy: 100,
-  energy: 100,
-  energyRegenPerSec: 0.25,
-  boost: {mult:1, until:0},
-  bots: {level:0, cps:0},
-  prices: {tap:20, bot:200, boost:150, energyRefill:5000, luckyChest:1000},
-  skinsOwned: ['classic'],
-  skin: 'classic',
-  invites: 0,
-  refTotal: 0,
-  giftLastOpen: {},
-  leaderboard: []
-});
-let S = loadState();
-function loadState(){ try{ const r = localStorage.getItem(KEY); return r?{...defaultState(), ...JSON.parse(r)}:defaultState(); }catch(e){return defaultState();} }
-function saveState(){ localStorage.setItem(KEY, JSON.stringify(S)); }
-
-/* ----------------- Skins & Giftboxes (prices per request) ----------------- */
-const SKINS = [
-  {id:'classic', name:'Classic', price:0, icon:'◉', color:'#ffd24d'},    // default coin
-  {id:'gold',     name:'Gold',     price:10000, icon:'G', color:'#ffd24d'},
-  {id:'silver',   name:'Silver',   price:50000, icon:'S', color:'#cfd6dc'},
-  {id:'ruby',     name:'Ruby',     price:200000, icon:'R', color:'#ff5464'},
-  {id:'sapphire', name:'Sapphire', price:1000000, icon:'B', color:'#4ac6ff'},
-  {id:'emerald',  name:'Emerald',  price:10000000, icon:'E', color:'#2dd1a3'},
-  {id:'amethyst', name:'Amethyst', price:25000000, icon:'A', color:'#b57cff'},
-  {id:'rainbow',  name:'Rainbow',  price:50000000, icon:'★', color:'#ffb86b'},
-  {id:'obsidian', name:'Obsidian', price:100000000, icon:'●', color:'#2b2b2b'}
-];
-
-/* Giftboxes with prices exactly as requested:
-  1 free
-  2 -> 10,000
-  3 -> 50,000
-  4 -> 200,000
-  5 -> 1,000,000
-  6 -> 10,000,000
-  Super prize on box6: 100,000,000 (chance 0.0001)
-*/
-const GIFTBOXES = [
-  {id:0, name:'Free Box', price:0, baseMax:5000, rareChance:0.002, daily:true, description:'Kuniga 1 marta — eng katta 5,000 (0.2%)'},
-  {id:1, name:'Box 2', price:10000, baseMax:10000, rareChance:0.001, rareMax:100000, description:'Max 100,000 (0.1%)'},
-  {id:2, name:'Box 3', price:50000, baseMax:50000, rareChance:0.001, rareMax:300000, description:'Max 300,000 (0.1%)'},
-  {id:3, name:'Box 4', price:200000, baseMax:200000, rareChance:0.001, rareMax:1000000, description:'Max 1,000,000 (0.1%)'},
-  {id:4, name:'Box 5', price:1000000, baseMax:1000000, rareChance:0.001, rareMax:5000000, description:'Max 5,000,000 (0.1%)'},
-  {id:5, name:'Super Box', price:10000000, baseMax:10000000, superChance:0.0001, superPrize:100000000, description:'Super prize: 100,000,000 (0.01%)'}
-];
-
-/* ----------------- UI refs ----------------- */
-const ui = {
-  coins: document.getElementById('uiCoins'),
-  gems: document.getElementById('uiGems'),
-  total: document.getElementById('uiTotal'),
-  tapLevel: document.getElementById('uiTapLevel'),
-  energy: document.getElementById('uiEnergy'),
-  maxEnergy: document.getElementById('uiMaxEnergy'),
-  energyFill: document.getElementById('energyFill'),
-  energyEmpty: document.getElementById('energyEmpty'),
-  coinBtn: document.getElementById('coinBtn'),
-  coinInner: document.getElementById('coinInner'),
-  priceBoost: document.getElementById('priceBoost'),
-  priceTap: document.getElementById('priceTap'),
-  priceBot: document.getElementById('priceBot'),
-  priceEnergy: document.getElementById('priceEnergy'),
-  uiBots: document.getElementById('uiBots'),
-  uiCPS: document.getElementById('uiCPS'),
-  uiSkin: document.getElementById('uiSkin'),
-  skinsGrid: document.getElementById('skinsGrid'),
-  giftGrid: document.getElementById('giftGrid'),
-  toast: document.getElementById('toast'),
-  // friends
-  uiName: document.getElementById('uiName'),
-  genRef: document.getElementById('genRef'),
-  refLink: document.getElementById('refLink'),
-  copyRef: document.getElementById('copyRef'),
-  applyRef: document.getElementById('applyRef'),
-  applyRefBtn: document.getElementById('applyRefBtn'),
-  uiInvited: document.getElementById('uiInvited'),
-  uiRefTotal: document.getElementById('uiRefTotal'),
-  // nav
-  navHome: document.getElementById('navHome'),
-  navShop: document.getElementById('navShop'),
-  navFriends: document.getElementById('navFriends'),
-  navGift: document.getElementById('navGift'),
-  screens: {
-    home: document.getElementById('home'),
-    shop: document.getElementById('shop'),
-    friends: document.getElementById('friends'),
-    giftbox: document.getElementById('giftbox')
-  },
-  // registration
-  modal: document.getElementById('modal'),
-  regName: document.getElementById('regName'),
-  btnStart: document.getElementById('btnStart')
-};
-
-/* ----------------- Helpers ----------------- */
-function showToast(msg, t=1400){ ui.toast.textContent = msg; ui.toast.style.display='block'; setTimeout(()=> ui.toast.style.display='none', t); }
-function fmt(n){ if(n>=1e9) return (n/1e9).toFixed(2)+'B'; if(n>=1e6) return (n/1e6).toFixed(2)+'M'; if(n>=1e3) return (n/1e3).toFixed(2)+'K'; return Math.floor(n).toString(); }
-function nowDayKey(ts=Date.now()){ const d=new Date(ts); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
-function shade(hex, amt){ try{ const c=hex.replace('#',''); const num=parseInt(c,16); let r=(num>>16)+amt; let g=((num>>8)&0x00FF)+amt; let b=(num&0x0000FF)+amt; r=Math.max(Math.min(255,r),0); g=Math.max(Math.min(255,g),0); b=Math.max(Math.min(255,b),0); return `#${(r<<16|g<<8|b).toString(16).padStart(6,'0')}`; }catch(e){ return hex; } }
-
-/* ----------------- UI update ----------------- */
-function updateUI(){
-  ui.coins.textContent = fmt(S.coins);
-  ui.gems.textContent = fmt(S.gems);
-  ui.total.textContent = fmt(S.totalEarned);
-  ui.tapLevel.textContent = S.tapLevel;
-  ui.energy.textContent = Math.floor(S.energy);
-  ui.maxEnergy.textContent = S.maxEnergy;
-  ui.priceBoost.textContent = S.prices.boost;
-  ui.priceTap.textContent = S.prices.tap;
-  ui.priceBot.textContent = S.prices.bot;
-  ui.priceEnergy.textContent = S.prices.energyRefill;
-  ui.uiBots.textContent = S.bots.level;
-  ui.uiCPS.textContent = S.bots.cps;
-  ui.uiSkin.textContent = SKINS.find(s=>s.id===S.skin)?.name || 'Classic';
-  // coin inner shows skin icon and color
-  const skin = SKINS.find(s=>s.id===S.skin) || SKINS[0];
-  ui.coinInner.textContent = skin.icon;
-  ui.coinInner.style.background = skin.color ? `radial-gradient(circle at 30% 30%, ${shade(skin.color,30)}, ${skin.color})` : '';
-  ui.coinInner.style.borderRadius = '50%';
-  ui.coinInner.style.width = '76%';
-  ui.coinInner.style.height = '76%';
-  // energy bar split into fill and empty widths
-  const pct = Math.max(0, Math.min(100, (S.energy/S.maxEnergy)*100));
-  ui.energyFill.style.width = pct + '%';
-  ui.energyEmpty.style.width = (100 - pct) + '%';
-  // disable coin if no energy
-  if(S.energy <= 0){ ui.coinBtn.classList.add('disabled'); } else ui.coinBtn.classList.remove('disabled');
-  // friends name
-  ui.uiName.textContent = S.name || '-';
-  ui.uiInvited.textContent = S.invites || 0;
-  ui.uiRefTotal.textContent = fmt(S.refTotal || 0);
-  saveState();
-}
-
-/* ----------------- Click action ----------------- */
-ui.coinBtn.addEventListener('click', ()=>{
-  if(S.energy <= 0){ showToast('Energiya tugadi'); return; }
-  const mult = (S.boost && S.boost.mult) || 1;
-  const gain = S.perTap * mult;
-  S.coins += gain; S.totalEarned += gain; S.energy = Math.max(0, S.energy - 1);
-  ui.coinBtn.style.transform = 'scale(.96)';
-  setTimeout(()=> ui.coinBtn.style.transform = '', 90);
-  updateUI();
-});
-
-/* ----------------- Shop actions ----------------- */
-document.getElementById('buyTap').addEventListener('click', ()=>{
-  const price = S.prices.tap;
-  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
-  S.coins -= price; S.perTap += 1; S.tapLevel += 1; S.prices.tap = Math.ceil(S.prices.tap * 1.6);
-  showToast('Tap kuchi oshdi'); updateUI();
-});
-
-document.getElementById('buyBot').addEventListener('click', ()=>{
-  const price = S.prices.bot;
-  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
-  S.coins -= price; S.bots.level += 1; S.bots.cps = S.bots.level; S.prices.bot = Math.ceil(S.prices.bot * 1.65);
-  showToast('Bot sotib olindi'); updateUI();
-});
-
-document.getElementById('buyEnergy').addEventListener('click', ()=>{
-  const price = S.prices.energyRefill;
-  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
-  S.coins -= price; S.energy = S.maxEnergy; showToast('Energy to‘ldirildi (Full)'); updateUI();
-});
-
-document.getElementById('btnBoost').addEventListener('click', ()=>{
-  const price = S.prices.boost;
-  if(S.coins < price){ showToast("Ko'proq coin kerak"); return; }
-  S.coins -= price; S.boost = {mult:2, until: Date.now() + 5*60*1000}; S.prices.boost = Math.ceil(S.prices.boost * 1.7);
-  showToast('2× boost (5 min) ishladi'); updateUI();
-});
-
-document.getElementById('btnChest').addEventListener('click', ()=>{
-  const p = S.prices.luckyChest || 1000;
-  if(S.coins < p){ showToast('Lucky chest uchun yetarli coin yo‘q'); return; }
-  S.coins -= p; const chance=Math.random(); let reward=Math.floor(50 + Math.random()*500); if(chance<0.02) reward += Math.floor(Math.random()*5000);
-  S.coins += reward; S.totalEarned += reward; showToast('Lucky chest: +' + fmt(reward)); updateUI();
-});
-
-/* ----------------- Render skins ----------------- */
-function renderSkins(){
-  ui.skinsGrid.innerHTML = '';
-  SKINS.forEach(s=>{
-    const div = document.createElement('div'); div.className='card';
-    const owned = S.skinsOwned.includes(s.id);
-    div.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="skin-swatch" style="background:linear-gradient(180deg, ${shade(s.color,20)}, ${s.color}); color:#08102a">${s.icon}</div>
-        <div style="flex:1">
-          <div class="skin-label">${s.name}</div>
-          <div class="small">${s.price>0? fmt(s.price)+' coins' : 'Default'}</div>
+    <!-- Header Stats -->
+    <header class="p-4 glass m-4 rounded-3xl flex justify-between items-center z-10 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-yellow-500/10 rounded-full flex items-center justify-center border border-yellow-500/20">
+                <i class="fas fa-coins text-yellow-500 text-xl"></i>
+            </div>
+            <div>
+                <p id="balance" class="text-lg font-bold orbitron text-yellow-500 leading-none">0</p>
+                <p id="income-rate" class="text-[9px] text-green-400 font-bold mt-1 uppercase">+0/sek</p>
+            </div>
         </div>
-        <div style="text-align:right">
-          ${owned ? `<div class="small">Owned</div><button class="btn ghost" data-equip="${s.id}">Equip</button>` : `<div class="badge">${fmt(s.price)}</div><button class="btn primary" data-buy="${s.id}">Buy</button>`}
+        <div class="text-right">
+            <div class="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden mb-1">
+                <div id="energy-bar" class="h-full bg-yellow-500 transition-all" style="width: 100%"></div>
+            </div>
+            <p class="text-[9px] opacity-60 font-bold uppercase tracking-tighter"><span id="energy-cur">1000</span> / <span id="energy-max">1000</span></p>
         </div>
-      </div>`;
-    ui.skinsGrid.appendChild(div);
-  });
-  ui.skinsGrid.querySelectorAll('[data-buy]').forEach(b=>{
-    b.addEventListener('click', e=>{
-      const id = e.currentTarget.getAttribute('data-buy'); const sk = SKINS.find(x=>x.id===id);
-      if(!sk) return; if(S.coins < sk.price){ showToast("Ko'proq coin kerak"); return; }
-      S.coins -= sk.price; S.skinsOwned.push(id); showToast(sk.name + ' sotib olindi'); updateUI(); renderSkins();
-    });
-  });
-  ui.skinsGrid.querySelectorAll('[data-equip]').forEach(b=>{
-    b.addEventListener('click', e=>{
-      const id = e.currentTarget.getAttribute('data-equip'); S.skin = id; showToast('Skin o‘rnatildi'); updateUI();
-    });
-  });
-}
+    </header>
 
-/* ----------------- Render gifts ----------------- */
-function renderGifts(){
-  ui.giftGrid.innerHTML = '';
-  GIFTBOXES.forEach(box=>{
-    const div = document.createElement('div'); div.className='card';
-    const dailyNote = box.daily ? `<div class="small">(Kuniga 1 marta)</div>` : '';
-    const priceText = box.price>0 ? `<div class="badge">${fmt(box.price)}</div>` : `<div class="small">Free</div>`;
-    let cls='gold'; if(box.id===1) cls='blue'; if(box.id===2) cls='red'; if(box.id===3) cls='purple'; if(box.id===4) cls='green'; if(box.id===5) cls='dark';
-    div.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div style="display:flex;gap:10px;align-items:center">
-          <div class="gift-visual ${cls}">${box.id+1}</div>
-          <div>
-            <div style="font-weight:800">${box.name}</div>
-            <div class="small">${box.description || ''}</div>
-            ${dailyNote}
-          </div>
+    <!-- Main Content -->
+    <main class="flex-1 relative overflow-hidden">
+        
+        <!-- Home -->
+        <div id="tab-home" class="tab-content active active-flex flex-col items-center justify-center">
+            <div id="main-coin" class="coin-btn w-64 h-64 rounded-full bg-gradient-to-b from-yellow-400 to-yellow-600 border-[10px] border-yellow-700 flex items-center justify-center text-7xl shadow-[0_0_60px_rgba(234,179,8,0.2)]">
+                <span id="skin-icon">💰</span>
+            </div>
+            <div class="mt-10 text-center">
+                <h2 id="msg-box" class="text-lg font-bold orbitron tracking-widest text-white/80 uppercase">Kliklang!</h2>
+                <div id="bonus-badge" class="hidden text-[9px] bg-yellow-500 text-black px-2 py-0.5 rounded-full font-bold animate-bounce mb-2">2X ACTIVE</div>
+                <p class="text-xs opacity-50 uppercase font-bold tracking-widest">Kuch: +<span id="click-val">1</span></p>
+            </div>
         </div>
-        <div style="text-align:right">
-          ${priceText}
-          <div style="margin-top:8px"><button class="btn primary" data-open="${box.id}">Open</button></div>
+
+        <!-- Shop -->
+        <div id="tab-shop" class="tab-content px-4 py-4">
+            <div class="flex gap-2 overflow-x-auto no-scrollbar mb-6 pb-2">
+                <button onclick="window.renderShop('upgrade')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap bg-white/10">Upgrade</button>
+                <button onclick="window.renderShop('skins')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">Skins</button>
+                <button onclick="window.renderShop('ui')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">UI</button>
+                <button onclick="window.renderShop('new')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">New</button>
+                <button onclick="window.renderShop('robot')" class="shop-nav-btn px-5 py-2 glass rounded-2xl text-xs whitespace-nowrap">Miners</button>
+            </div>
+            <div id="shop-list" class="space-y-3 pb-4"></div>
+            <div id="sell-shop-area" class="mt-6 hidden mb-10">
+                <div class="p-6 glass border-2 border-green-500/30 rounded-[2rem]">
+                    <h3 class="text-green-500 font-bold mb-4 text-center orbitron text-sm">SOTUV MARKAZI</h3>
+                    <div id="inventory-list" class="space-y-2"></div>
+                </div>
+            </div>
         </div>
-      </div>`;
-    ui.giftGrid.appendChild(div);
-  });
-  ui.giftGrid.querySelectorAll('[data-open]').forEach(b=> b.addEventListener('click', e=>{
-    const id = Number(e.currentTarget.getAttribute('data-open')); openGift(id);
-  }));
-}
 
-function canOpenBox(idx){
-  const box = GIFTBOXES.find(b=>b.id===idx); if(!box) return false;
-  if(box.daily){
-    const last = S.giftLastOpen[idx] || 0; return nowDayKey(last) !== nowDayKey();
-  } else {
-    return S.coins >= box.price;
-  }
-}
+        <!-- Lucky Box -->
+        <div id="tab-lucky" class="tab-content px-4 py-4">
+            <h2 class="text-xl font-bold text-center orbitron text-purple-500 mb-6 uppercase">Lucky Boxes</h2>
+            <div id="lucky-grid" class="grid grid-cols-2 gap-3 pb-20"></div>
+        </div>
 
-function openGift(idx){
-  const box = GIFTBOXES.find(b=>b.id===idx); if(!box) return;
-  if(!canOpenBox(idx)){ showToast('Bu boxni hozir ochib bo‘lmaydi'); return; }
-  if(!box.daily){
-    if(S.coins < box.price){ showToast('Yetarli coin yo‘q'); return; }
-    S.coins -= box.price;
-  }
-  // super prize
-  if(box.superChance && Math.random() < box.superChance){
-    const prize = box.superPrize || 0; S.coins += prize; S.totalEarned += prize; S.giftLastOpen[idx] = Date.now();
-    showToast(`🎉 SUPER PRIZE! +${fmt(prize)}`, 2500); updateUI(); return;
-  }
-  // rare chance
-  if(box.rareChance && Math.random() < box.rareChance){
-    const rareMax = box.rareMax || box.baseMax; const prize = Math.floor(Math.random() * (rareMax*0.4) + Math.floor(rareMax*0.6));
-    S.coins += prize; S.totalEarned += prize; S.giftLastOpen[idx] = Date.now();
-    showToast(`🎉 Lucky! +${fmt(prize)}`,2000); updateUI(); return;
-  }
-  // normal prize
-  const prize = Math.floor(1 + Math.random() * box.baseMax);
-  S.coins += prize; S.totalEarned += prize; S.giftLastOpen[idx] = Date.now();
-  showToast(`+${fmt(prize)}`); updateUI();
-}
+        <!-- Promo -->
+        <div id="tab-promo" class="tab-content px-4 py-4 pt-6 flex flex-col items-center">
+            <div class="glass p-8 rounded-3xl w-full text-center space-y-6">
+                <h3 class="orbitron text-blue-500 text-lg font-bold uppercase">Promo Kod</h3>
+                <input type="text" id="promo-input" placeholder="Kodni yozing..." class="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-center outline-none focus:border-blue-500">
+                <button onclick="window.handlePromo()" class="w-full bg-blue-600 py-4 rounded-2xl font-bold orbitron active:scale-95">TASDIQLASH</button>
+            </div>
+            <div id="admin-pnl" class="hidden mt-6 p-6 glass border-2 border-red-500/30 rounded-3xl w-full space-y-4">
+                <h3 class="text-red-500 font-bold text-center orbitron text-xs">ADMIN PANEL</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="window.adminAction('money')" class="bg-red-900/40 p-3 rounded-xl text-[10px] font-bold">+1M $</button>
+                    <button onclick="window.adminAction('energy')" class="bg-red-900/40 p-3 rounded-xl text-[10px] font-bold">MAX E.</button>
+                </div>
+            </div>
+        </div>
+    </main>
 
-/* ----------------- Referral (only from registered name) ----------------- */
-ui.genRef.addEventListener('click', ()=>{
-  if(!S.name){ showToast('Avval ro‘yxatdan o‘ting'); return; }
-  const code = btoa(`${S.name}:${Date.now()}`); const link = `${location.href.split('#')[0]}?ref=${encodeURIComponent(code)}`;
-  ui.refLink = link; // keep local variable
-  showToast('Referral yaratildi. Nusxa olish uchun "Copy" tugmasini bosing.');
-  // put in applyRef input for convenience
-  ui.applyRef.value = code;
-});
-ui.copyRef.addEventListener('click', async ()=>{
-  if(!ui.applyRef.value){ showToast('Referral yo‘q'); return; }
-  try{ await navigator.clipboard.writeText(ui.applyRef.value); showToast('Copied'); }catch(e){ showToast('Copy failed'); }
-});
-ui.applyRefBtn.addEventListener('click', ()=>{
-  const code = (ui.applyRef.value||'').trim(); if(!code){ showToast('Kod kiriting'); return; }
-  try{
-    const decoded = atob(code); const inviter = decoded.split(':')[0]||'inviter';
-    // Since offline, give applying user a bonus and increment invites
-    const bonus = 500; S.coins += bonus; S.refTotal += bonus; S.invites += 1;
-    showToast(`Referral qabul qilindi — +${fmt(bonus)} (inviter: ${inviter})`); updateUI();
-  }catch(e){ showToast('Kod noto‘g‘ri'); }
-});
+    <!-- Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full h-20 glass border-t border-white/10 flex justify-around items-center px-4 z-50">
+        <button onclick="window.switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 nav-active opacity-40 transition-all">
+            <i class="fas fa-home text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Home</span>
+        </button>
+        <button onclick="window.switchTab('shop')" id="nav-shop" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-shopping-cart text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Shop</span>
+        </button>
+        <button onclick="window.switchTab('lucky')" id="nav-lucky" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-box text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Lucky</span>
+        </button>
+        <button onclick="window.switchTab('promo')" id="nav-promo" class="flex flex-col items-center gap-1 opacity-40 transition-all">
+            <i class="fas fa-ticket-alt text-lg"></i><span class="text-[8px] font-bold uppercase tracking-tighter">Promo</span>
+        </button>
+    </nav>
 
-/* ----------------- Leaderboard (local) ----------------- */
-function saveScoreLocal(){ const name=S.name||('Player'+Math.floor(Math.random()*9999)); const score=Math.floor(S.coins); const k='notcoin_local_v3'; const raw=localStorage.getItem(k); const arr=raw?JSON.parse(raw):[]; arr.push({name,score,date:Date.now()}); arr.sort((a,b)=>b.score-a.score); localStorage.setItem(k, JSON.stringify(arr.slice(0,50))); showToast('Score saqlandi lokal leaderboard'); }
-function renderLocalLeader(){ /* not shown UI currently */ }
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-/* ----------------- Game loop ----------------- */
-setInterval(()=> tick(), 1000);
-function tick(){
-  if(S.energy < S.maxEnergy) S.energy = Math.min(S.maxEnergy, S.energy + S.energyRegenPerSec);
-  if(S.bots.cps > 0){ const g=S.bots.cps; S.coins += g; S.totalEarned += g; }
-  if(S.boost && S.boost.until && Date.now() >= S.boost.until){ S.boost={mult:1,until:0}; showToast('Boost tugadi',900); }
-  updateUI();
-}
+        // Telegram Web App init
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('user-tag').innerText = `@${tg.initDataUnsafe.user.username || 'User'}`;
+        }
 
-/* ----------------- Navigation & registration ----------------- */
-function showScreen(id){ Object.keys(ui.screens).forEach(k=> ui.screens[k].classList.toggle('active', k===id)); ui.navHome.classList.toggle('active', id==='home'); ui.navShop.classList.toggle('active', id==='shop'); ui.navFriends.classList.toggle('active', id==='friends'); ui.navGift.classList.toggle('active', id==='giftbox'); }
-ui.navHome.addEventListener('click', ()=> showScreen('home'));
-ui.navShop.addEventListener('click', ()=> { showScreen('shop'); renderSkins(); });
-ui.navFriends.addEventListener('click', ()=> showScreen('friends'));
-ui.navGift.addEventListener('click', ()=> { showScreen('giftbox'); renderGifts(); });
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'clicker-pro-twa-2025';
 
-function openRegistration(){ document.getElementById('modal').style.display='flex'; }
-function closeRegistration(){ document.getElementById('modal').style.display='none'; }
-document.getElementById('btnStart').addEventListener('click', ()=>{
-  const name = (document.getElementById('regName').value||'').trim().slice(0,24);
-  if(!name){ showToast('Ismingizni kiriting'); return; }
-  S.name = name; saveState(); closeRegistration(); showToast(`Xush kelibsiz, ${name}`); updateUI();
-  // If URL has ?ref=... prefill
-  try{ const params=new URLSearchParams(location.search); const r=params.get('ref'); if(r) document.getElementById('applyRef').value = r; }catch(e){}
-});
-if(!S.name) openRegistration();
+        let state = {
+            coins: 0, energy: 1000, energyMax: 1000, clickPower: 1, autoIncome: 0,
+            skin: '💰', theme: 'default', hasSellShop: false, inventory: [],
+            ownedSkins: ['💰'], ownedThemes: ['default'], multiplier: 1, luckBonus: 0
+        };
 
-/* ----------------- Init render ----------------- */
-renderSkins(); renderGifts(); updateUI(); setInterval(saveState,5000);
+        let user = null;
 
-/* keyboard shortcuts */
-document.addEventListener('keydown', e=>{ if(e.key==='p'||e.key==='P') saveScoreLocal(); });
+        // Content
+        const shopData = {
+            upgrade: [
+                { id: 'u1', name: 'Klik Kuchaytirgich', desc: '+1 har klikda', price: 150, type: 'click' },
+                { id: 'u2', name: 'Max Energiya', desc: '+500 energiya', price: 1000, type: 'energy' },
+                { id: 'u3', name: 'Infinite Power', desc: '30 sek cheksiz', price: 50000, type: 'infinite' }
+            ],
+            skins: Array.from({length: 15}, (_, i) => ({
+                id: `s${i+1}`, name: `Skin ${i+1}`, icon: ['🪙','💎','⭐','₿','🔥','🚀','🪐','👽','🤖','⚡','🍀','🧊','🧨','🧬','🧿'][i],
+                price: (i+1) * 5000, bonus: (i+1) * 3
+            })),
+            ui: [{ id: 'ui1', name: 'Cyber Neon', style: 'neon', price: 20000 }, { id: 'ui2', name: 'Imperial Gold', style: 'gold', price: 100000 }],
+            new: [
+                { id: 'n1', name: 'Sell Shop (Sotuv)', desc: 'Bozorni ochish', price: 30000, type: 'sellshop' },
+                { id: 'n2', name: 'Energy Drink', desc: 'Energiyani to\'ldirish', price: 5000, type: 'energy_drink' },
+                { id: 'n3', name: 'Luck Charm', desc: 'Omad +20%', price: 75000, type: 'luck_charm' },
+                { id: 'n4', name: 'Golden Magnet', desc: '2 daqiqa 2X', price: 40000, type: 'magnet' }
+            ],
+            robot: Array.from({length: 10}, (_, i) => ({
+                id: `r${i+1}`, name: `Miner v${i+1}`, desc: `Sek +${(i+1)*10}`, price: Math.pow(i+2, 4) * 1000, income: (i+1)*10
+            }))
+        };
 
-</script>
+        const luckyBoxes = Array.from({length: 15}, (_, i) => ({
+            id: `lb${i+1}`, name: `Box #${i+1}`, price: Math.pow(i+2, 2) * 500,
+            color: ['#64748b','#3b82f6','#22c55e','#eab308','#a855f7','#ef4444','#06b6d4','#f97316','#ec4899','#6366f1','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#f43f5e'][i]
+        }));
+
+        const loots = [
+            { name: 'Eski Tanga', price: 500, icon: '🪙' }, { name: 'Siniq Tishli', price: 1200, icon: '⚙️' },
+            { name: 'Oltin Plita', price: 15000, icon: '🧱' }, { name: 'Almaz Parcha', price: 45000, icon: '💎' }
+        ];
+
+        // Functions
+        async function load() {
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'save', 'state');
+                const snap = await getDoc(docRef);
+                if (snap.exists()) {
+                    state = { ...state, ...snap.data() };
+                    applyTheme(state.theme);
+                }
+                updateUI();
+            } catch (e) { console.error(e); }
+        }
+
+        async function save() {
+            if (user) await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'save', 'state'), state);
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = Math.floor(state.coins).toLocaleString();
+            document.getElementById('income-rate').innerText = `+${Math.floor(state.autoIncome * state.multiplier)}/sek`;
+            document.getElementById('energy-cur').innerText = Math.floor(state.energy);
+            document.getElementById('energy-max').innerText = state.energyMax;
+            document.getElementById('energy-bar').style.width = `${(state.energy / state.energyMax) * 100}%`;
+            document.getElementById('click-val').innerText = state.clickPower;
+            document.getElementById('skin-icon').innerText = state.skin;
+
+            if (state.hasSellShop) {
+                document.getElementById('sell-shop-area').classList.remove('hidden');
+                const list = document.getElementById('inventory-list');
+                list.innerHTML = state.inventory.length ? '' : '<p class="text-[10px] opacity-30 text-center py-4 italic">Bozor bo\'sh</p>';
+                state.inventory.forEach((item, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex justify-between items-center glass p-3 rounded-2xl border border-white/5';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3"><span class="text-xl">${item.icon}</span><div><p class="font-bold text-xs">${item.name}</p><p class="text-[9px] text-green-400">$${item.price}</p></div></div>
+                        <button onclick="window.sellItem(${i})" class="bg-green-600/20 text-green-400 border border-green-500/30 px-3 py-1 rounded-lg text-[10px] font-bold">SOTISH</button>`;
+                    list.appendChild(row);
+                });
+            }
+        }
+
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active', 'active-flex'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+            const target = document.getElementById(`tab-${tab}`);
+            if (tab === 'home') target.classList.add('active', 'active-flex'); else target.classList.add('active');
+            document.getElementById(`nav-${tab}`).classList.add('nav-active');
+            if (tab === 'shop') window.renderShop('upgrade');
+            if (tab === 'lucky') renderLucky();
+        };
+
+        window.renderShop = (cat) => {
+            document.querySelectorAll('.shop-nav-btn').forEach(b => b.classList.remove('bg-white/10'));
+            if (event && event.target.classList.contains('shop-nav-btn')) event.target.classList.add('bg-white/10');
+            const list = document.getElementById('shop-list');
+            list.innerHTML = '';
+            shopData[cat].forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass p-4 rounded-2xl flex justify-between items-center border border-white/5';
+                let isOwned = (cat === 'skins' && state.ownedSkins.includes(item.icon)) || (cat === 'ui' && state.ownedThemes.includes(item.style));
+                let btnTxt = isOwned ? ((state.skin === item.icon || state.theme === item.style) ? "FAOL" : "TANLASH") : `$${item.price.toLocaleString()}`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-4"><div class="w-10 h-10 glass rounded-xl flex items-center justify-center text-xl">${item.icon || '🛠️'}</div>
+                    <div><p class="font-bold text-xs uppercase">${item.name}</p><p class="text-[9px] opacity-50">${item.desc || ('Bonus: +'+item.bonus)}</p></div></div>
+                    <button onclick="window.processBuy('${cat}', '${item.id}')" class="bg-yellow-600 px-4 py-2 rounded-xl text-[10px] font-bold active:scale-95 shadow-lg shadow-yellow-600/10">${btnTxt}</button>`;
+                list.appendChild(card);
+            });
+        };
+
+        window.processBuy = (cat, id) => {
+            const item = shopData[cat].find(i => i.id === id);
+            if (cat === 'skins' && state.ownedSkins.includes(item.icon)) { state.skin = item.icon; updateUI(); window.renderShop(cat); save(); return; }
+            if (cat === 'ui' && state.ownedThemes.includes(item.style)) { applyTheme(item.style); updateUI(); window.renderShop(cat); save(); return; }
+            if (state.coins >= item.price) {
+                state.coins -= item.price;
+                if (cat === 'upgrade') {
+                    if (item.type === 'click') state.clickPower += 1;
+                    if (item.type === 'energy') state.energyMax += 500;
+                    if (item.type === 'infinite') startInfinite();
+                    item.price = Math.floor(item.price * 1.6);
+                } else if (cat === 'skins') state.ownedSkins.push(item.icon);
+                else if (cat === 'ui') state.ownedThemes.push(item.style);
+                else if (cat === 'new') {
+                    if (item.type === 'sellshop') state.hasSellShop = true;
+                    else if (item.type === 'energy_drink') state.energy = state.energyMax;
+                    else if (item.type === 'luck_charm') state.luckBonus += 0.2;
+                    else if (item.type === 'magnet') activateMagnet();
+                } else if (cat === 'robot') { state.autoIncome += item.income; item.price = Math.floor(item.price * 1.5); }
+                updateUI(); window.renderShop(cat); save(); showMsg("OK!");
+            } else showMsg("PUL KAM!");
+        };
+
+        function renderLucky() {
+            const grid = document.getElementById('lucky-grid');
+            grid.innerHTML = '';
+            luckyBoxes.forEach(box => {
+                const b = document.createElement('button');
+                b.onclick = () => openBox(box);
+                b.className = 'glass p-6 rounded-[2rem] flex flex-col items-center gap-3 border-b-4 active:scale-95 transition-all';
+                b.style.borderColor = box.color;
+                b.innerHTML = `<i class="fas fa-gift text-2xl" style="color:${box.color}"></i><p class="text-[9px] font-bold orbitron uppercase">${box.name}</p><p class="text-[8px] opacity-60">$${box.price.toLocaleString()}</p>`;
+                grid.appendChild(b);
+            });
+        }
+
+        function openBox(box) {
+            if (state.coins >= box.price) {
+                state.coins -= box.price;
+                const luck = 0.2 + state.luckBonus;
+                const roll = Math.random();
+                let loot = null;
+                if (roll < luck) {
+                    const promo = "LUCKY" + Math.floor(1000 + Math.random() * 8999);
+                    loot = { name: `PROMO: ${promo}`, icon: '🎟️', isPromo: true, val: promo };
+                } else {
+                    const item = loots[Math.floor(Math.random() * loots.length)];
+                    state.inventory.push({...item}); loot = {...item};
+                }
+                showLoot(loot); updateUI(); save();
+            } else showMsg("PUL KAM!");
+        }
+
+        window.sellItem = (i) => {
+            state.coins += state.inventory[i].price;
+            state.inventory.splice(i, 1);
+            updateUI(); save(); showMsg("SOTILDI!");
+        };
+
+        window.handlePromo = () => {
+            const val = document.getElementById('promo-input').value.trim();
+            if (val === 'richman2025free') { document.getElementById('admin-pnl').classList.remove('hidden'); showMsg("ADMIN!"); }
+            else if (val.startsWith('LUCKY')) { state.coins += 5000; showMsg("+5,000 $!"); }
+            else showMsg("XATO!");
+            document.getElementById('promo-input').value = ''; updateUI(); save();
+        };
+
+        window.adminAction = (type) => {
+            if (type === 'money') state.coins += 1000000;
+            if (type === 'energy') state.energy = state.energyMax;
+            updateUI(); save();
+        };
+
+        window.closeLoot = () => { document.getElementById('loot-popup').style.display = 'none'; };
+
+        window.copyPromo = () => {
+            const val = document.getElementById("promo-val-display").value;
+            const temp = document.createElement('input');
+            document.body.appendChild(temp); temp.value = val; temp.select();
+            document.execCommand('copy'); document.body.removeChild(temp);
+            showMsg("NUSXALANDI!");
+        };
+
+        function showLoot(loot) {
+            document.getElementById('loot-icon').innerText = loot.icon;
+            document.getElementById('loot-name').innerText = loot.name;
+            const copyArea = document.getElementById('promo-copy-area');
+            if (loot.isPromo) { copyArea.classList.remove('hidden'); document.getElementById('promo-val-display').value = loot.val; }
+            else copyArea.classList.add('hidden');
+            document.getElementById('loot-popup').style.display = 'block';
+        }
+
+        function showMsg(m) {
+            const b = document.getElementById('msg-box'); b.innerText = m;
+            setTimeout(() => { b.innerText = "KLIKLANG!"; }, 2000);
+        }
+
+        function applyTheme(style) {
+            state.theme = style;
+            document.getElementById('main-body').className = `h-screen flex flex-col justify-between ui-${style}`;
+        }
+
+        function activateMagnet() {
+            state.multiplier = 2; document.getElementById('bonus-badge').classList.remove('hidden');
+            setTimeout(() => { state.multiplier = 1; document.getElementById('bonus-badge').classList.add('hidden'); }, 120000);
+        }
+
+        function startInfinite() {
+            const old = state.energy;
+            const timer = setInterval(() => { state.energy = state.energyMax; updateUI(); }, 100);
+            setTimeout(() => { clearInterval(timer); state.energy = old; }, 30000);
+        }
+
+        document.getElementById('main-coin').onclick = (e) => {
+            if (state.energy >= 1) {
+                state.energy -= 1;
+                let gain = state.clickPower;
+                const skin = shopData.skins.find(s => s.icon === state.skin);
+                if (skin) gain += skin.bonus;
+                gain *= state.multiplier;
+                state.coins += gain;
+                const f = document.createElement('div'); f.className = 'float-text orbitron text-yellow-500';
+                f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px';
+                f.innerText = `+${Math.floor(gain)}`; document.body.appendChild(f);
+                setTimeout(() => f.remove(), 800); updateUI();
+            } else showMsg("ENERGIYA TUGADI!");
+        };
+
+        async function startApp() {
+            document.getElementById('load-bar').style.width = '30%';
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+                else await signInAnonymously(auth);
+            } catch (e) {
+                console.error(e);
+                setTimeout(() => document.getElementById('loading-overlay').remove(), 1000);
+            }
+        }
+
+        onAuthStateChanged(auth, async (u) => {
+            if (u) {
+                user = u; await load();
+                document.getElementById('load-bar').style.width = '100%';
+                setTimeout(() => {
+                    document.getElementById('loading-overlay').style.opacity = '0';
+                    setTimeout(() => document.getElementById('loading-overlay').remove(), 500);
+                    setInterval(() => {
+                        if (state.autoIncome > 0) state.coins += (state.autoIncome * state.multiplier);
+                        if (state.energy < state.energyMax) state.energy = Math.min(state.energyMax, state.energy + 10);
+                        updateUI();
+                    }, 1000);
+                    setInterval(save, 15000);
+                }, 500);
+            }
+        });
+
+        startApp();
+    </script>
 </body>
 </html>
+
